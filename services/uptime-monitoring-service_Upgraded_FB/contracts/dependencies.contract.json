@@ -1,0 +1,180 @@
+{
+  "featureId": "uptime-monitoring-service",
+  "name": "Uptime_Monitoring_Service",
+  "version": "1.0.0",
+  "description": "External dependencies and service integrations for Uptime_Monitoring_Service",
+  "dependencies": {
+    "pip": [
+      {
+        "package": "Django",
+        "version": "~4.1.0",
+        "purpose": "Web framework"
+      },
+      {
+        "package": "djangorestframework",
+        "version": "^3.12.1",
+        "purpose": "Web framework"
+      },
+      {
+        "package": "django-allauth",
+        "version": "~0.51.0",
+        "purpose": "Web framework"
+      },
+      {
+        "package": "django-cors-headers",
+        "version": "^3.2.0",
+        "purpose": "Web framework"
+      },
+      {
+        "package": "django-environ",
+        "version": "^0.9.0",
+        "purpose": "Web framework"
+      },
+      {
+        "package": "django-extensions",
+        "version": "^3.0.2",
+        "purpose": "Web framework"
+      },
+      {
+        "package": "django-organizations",
+        "version": "~2.1.0",
+        "purpose": "Web framework"
+      },
+      {
+        "package": "django-storages",
+        "version": "extras = [",
+        "purpose": "Web framework"
+      },
+      {
+        "package": "drf-nested-routers",
+        "version": "^0.93.3",
+        "purpose": ""
+      },
+      {
+        "package": "uWSGI",
+        "version": "^2.0.18",
+        "purpose": ""
+      },
+      {
+        "package": "whitenoise",
+        "version": "^6.0.0",
+        "purpose": ""
+      },
+      {
+        "package": "sentry-sdk",
+        "version": "^1.0.0",
+        "purpose": ""
+      },
+      {
+        "package": "django-filter",
+        "version": "^22.1",
+        "purpose": "Web framework"
+      },
+      {
+        "package": "celery",
+        "version": "version =",
+        "purpose": "Task queue"
+      },
+      {
+        "package": "django-celery-results",
+        "version": "^2.0.0",
+        "purpose": "Web framework"
+      },
+      {
+        "package": "django-csp",
+        "version": "^3.6",
+        "purpose": "Web framework"
+      },
+      {
+        "package": "dj-stripe",
+        "version": "~2.7.2",
+        "purpose": "Payment processing"
+      },
+      {
+        "package": "django-anymail",
+        "version": "^8.1",
+        "purpose": "Web framework"
+      },
+      {
+        "package": "drf-yasg",
+        "version": "^1.17.1",
+        "purpose": ""
+      },
+      {
+        "package": "dj-rest-auth",
+        "version": "~2.2.1",
+        "purpose": ""
+      },
+      {
+        "package": "user-agents",
+        "version": "^2.1",
+        "purpose": ""
+      },
+      {
+        "package": "django-ipware",
+        "version": "^4.0.0",
+        "purpose": "Web framework"
+      },
+      {
+        "package": "anonymizeip",
+        "version": "^1.0.0",
+        "purpose": ""
+      },
+      {
+        "package": "symbolic",
+        "version": "^10.0.0",
+        "purpose": ""
+      },
+      {
+        "package": "django-rest-mfa",
+        "version": "^1.0.0",
+        "purpose": "Web framework"
+      },
+      {
+        "package": "aiohttp",
+        "version": "^3.7.4",
+        "purpose": ""
+      },
+      {
+        "package": "google-cloud-logging",
+        "version": "^3.0.0",
+        "purpose": ""
+      },
+      {
+        "package": "django-bitfield",
+        "version": "^2.2.0",
+        "purpose": "Web framework"
+      },
+      {
+        "package": "django-prometheus",
+        "version": "^2.2.0",
+        "purpose": "Web framework"
+      },
+      {
+        "package": "django-sql-utils",
+        "version": "^0.6.1",
+        "purpose": "Web framework"
+      },
+      {
+        "package": "django-redis",
+        "version": "extras = [",
+        "purpose": "Web framework"
+      },
+      {
+        "package": "psycopg2",
+        "version": "^2.9.3",
+        "purpose": "PostgreSQL client"
+      },
+      {
+        "package": "uwsgi-chunked",
+        "version": "^0.1.8",
+        "purpose": ""
+      },
+      {
+        "package": "django-import-export",
+        "version": "^3.0.0",
+        "purpose": "Web framework"
+      }
+    ]
+  }
+}

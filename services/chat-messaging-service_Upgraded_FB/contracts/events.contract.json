@@ -1,0 +1,656 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "Chat & Messaging Service - Events Contract",
+  "version": "1.0.0",
+  "description": "Events published and subscribed by the Chat & Messaging Service via Feature Bus",
+  "publishes": [
+    {
+      "eventType": "chat.message_sent",
+      "description": "Triggered when a message is sent (direct or channel)",
+      "consumers": [
+        "notification-service",
+        "activity-log-service",
+        "analytics-service"
+      ],
+      "payload": {
+        "type": "object",
+        "required": [
+          "messageId",
+          "senderId",
+          "senderType",
+          "content",
+          "messageType"
+        ],
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique message identifier"
+          },
+          "channelId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Channel ID (null for direct messages)"
+          },
+          "senderId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "ID of the user who sent the message"
+          },
+          "senderType": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "participant"
+            ],
+            "description": "Type of user who sent the message"
+          },
+          "recipientId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Recipient ID (for direct messages)"
+          },
+          "recipientType": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "participant"
+            ],
+            "description": "Type of recipient (for direct messages)"
+          },
+          "content": {
+            "type": "string",
+            "description": "Message content"
+          },
+          "messageType": {
+            "type": "string",
+            "enum": [
+              "text",
+              "file",
+              "voice",
+              "system"
+            ],
+            "description": "Type of message"
+          },
+          "hasAttachments": {
+            "type": "boolean",
+            "description": "Whether message has file attachments"
+          }
+        }
+      }
+    },
+    {
+      "eventType": "chat.message_edited",
+      "description": "Triggered when a message is edited",
+      "consumers": [
+        "activity-log-service"
+      ],
+      "payload": {
+        "type": "object",
+        "required": [
+          "messageId",
+          "editedBy",
+          "newContent"
+        ],
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "channelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "editedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "editedByType": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "participant"
+            ]
+          },
+          "oldContent": {
+            "type": "string"
+          },
+          "newContent": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "eventType": "chat.message_deleted",
+      "description": "Triggered when a message is deleted (soft delete)",
+      "consumers": [
+        "activity-log-service"
+      ],
+      "payload": {
+        "type": "object",
+        "required": [
+          "messageId",
+          "deletedBy"
+        ],
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "channelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deletedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deletedByType": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "participant"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "eventType": "chat.file_uploaded",
+      "description": "Triggered when a file is uploaded to a message",
+      "consumers": [
+        "file-storage-service",
+        "virus-scan-service"
+      ],
+      "payload": {
+        "type": "object",
+        "required": [
+          "fileId",
+          "uploaderId",
+          "fileName",
+          "fileSize",
+          "mimeType"
+        ],
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "messageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uploaderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uploaderType": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "participant"
+            ]
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "fileSize": {
+            "type": "number",
+            "description": "File size in bytes"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "isVoiceMessage": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "eventType": "chat.voice_message_transcribed",
+      "description": "Triggered when a voice message is successfully transcribed",
+      "consumers": [
+        "search-index-service",
+        "translation-service"
+      ],
+      "payload": {
+        "type": "object",
+        "required": [
+          "fileId",
+          "transcription",
+          "language"
+        ],
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "messageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transcription": {
+            "type": "string",
+            "description": "Transcribed text"
+          },
+          "language": {
+            "type": "string",
+            "description": "Detected or specified language"
+          },
+          "duration": {
+            "type": "number",
+            "description": "Audio duration in seconds"
+          }
+        }
+      }
+    },
+    {
+      "eventType": "chat.channel_created",
+      "description": "Triggered when a new chat channel is created",
+      "consumers": [
+        "notification-service",
+        "activity-log-service"
+      ],
+      "payload": {
+        "type": "object",
+        "required": [
+          "channelId",
+          "channelName",
+          "channelType",
+          "createdBy"
+        ],
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "channelName": {
+            "type": "string"
+          },
+          "channelType": {
+            "type": "string",
+            "enum": [
+              "public",
+              "private"
+            ]
+          },
+          "channelCategory": {
+            "type": "string",
+            "enum": [
+              "STANDARD",
+              "GENERAL_CHAT",
+              "PROJECT_EXTERNAL",
+              "PROJECT_INTERNAL"
+            ]
+          },
+          "linkedUserId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Linked user ID (for GENERAL_CHAT)"
+          },
+          "linkedProjectId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Linked project ID (for PROJECT_* channels)"
+          },
+          "createdBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdByType": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "participant"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "eventType": "chat.user_joined_channel",
+      "description": "Triggered when a user joins a channel",
+      "consumers": [
+        "notification-service",
+        "activity-log-service"
+      ],
+      "payload": {
+        "type": "object",
+        "required": [
+          "channelId",
+          "userId",
+          "userType"
+        ],
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userType": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "participant"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "admin",
+              "member"
+            ]
+          },
+          "addedBy": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    },
+    {
+      "eventType": "chat.user_left_channel",
+      "description": "Triggered when a user leaves a channel",
+      "consumers": [
+        "notification-service",
+        "activity-log-service"
+      ],
+      "payload": {
+        "type": "object",
+        "required": [
+          "channelId",
+          "userId"
+        ],
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userType": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "participant"
+            ]
+          },
+          "wasRemoved": {
+            "type": "boolean",
+            "description": "Whether user was removed (vs. left voluntarily)"
+          },
+          "removedBy": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    },
+    {
+      "eventType": "chat.presence_updated",
+      "description": "Triggered when a user's presence status changes",
+      "consumers": [
+        "analytics-service"
+      ],
+      "payload": {
+        "type": "object",
+        "required": [
+          "userId",
+          "status"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userType": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "participant"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "online",
+              "away",
+              "busy",
+              "offline"
+            ]
+          },
+          "lastSeenAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    {
+      "eventType": "chat.conversation_summarized",
+      "description": "Triggered when an AI summary is generated for a conversation",
+      "consumers": [
+        "analytics-service"
+      ],
+      "payload": {
+        "type": "object",
+        "required": [
+          "conversationId",
+          "summaryText",
+          "messageCount"
+        ],
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "conversationType": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "channel"
+            ]
+          },
+          "summaryText": {
+            "type": "string"
+          },
+          "messageCount": {
+            "type": "number"
+          },
+          "language": {
+            "type": "string"
+          },
+          "requestedBy": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    }
+  ],
+  "subscribes": [
+    {
+      "eventType": "auth.user_logged_in",
+      "description": "Set user presence to online when they log in",
+      "handler": "handleUserLogin",
+      "payload": {
+        "type": "object",
+        "required": [
+          "userId",
+          "userType"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userType": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "participant"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "eventType": "auth.user_logged_out",
+      "description": "Set user presence to offline when they log out",
+      "handler": "handleUserLogout",
+      "payload": {
+        "type": "object",
+        "required": [
+          "userId",
+          "userType"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userType": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "participant"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "eventType": "user.created",
+      "description": "Initialize chat preferences for new user",
+      "handler": "handleUserCreated",
+      "payload": {
+        "type": "object",
+        "required": [
+          "userId",
+          "userType"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userType": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "participant"
+            ]
+          },
+          "preferredLanguage": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "eventType": "project.created",
+      "description": "Create project-specific channels (external/internal)",
+      "handler": "handleProjectCreated",
+      "payload": {
+        "type": "object",
+        "required": [
+          "projectId",
+          "projectName",
+          "userId"
+        ],
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Primary user/client for the project"
+          },
+          "assignedStaffId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Staff assigned to the project"
+          },
+          "createdBy": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    },
+    {
+      "eventType": "project.staff_assigned",
+      "description": "Add staff to project channels when assigned",
+      "handler": "handleProjectStaffAssigned",
+      "payload": {
+        "type": "object",
+        "required": [
+          "projectId",
+          "staffId"
+        ],
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "staffId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    },
+    {
+      "eventType": "notification.email_sent",
+      "description": "Track notification delivery status",
+      "handler": "handleNotificationDelivery",
+      "payload": {
+        "type": "object",
+        "required": [
+          "notificationId",
+          "messageId",
+          "success"
+        ],
+        "properties": {
+          "notificationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "messageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  ],
+  "eventBusConfiguration": {
+    "type": "redis",
+    "connectionString": "${REDIS_URL}",
+    "retryAttempts": 3,
+    "retryDelay": 1000,
+    "deadLetterQueue": true,
+    "persistence": true
+  },
+  "featureId": "chat-messaging-service",
+  "name": "Chat Messaging Service Events"
+}

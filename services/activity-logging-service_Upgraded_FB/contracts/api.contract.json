@@ -1,0 +1,209 @@
+{
+  "featureId": "activity-logging",
+  "name": "Activity Logging & Audit Service API Contract",
+  "version": "1.0.0",
+  "description": "API contract for comprehensive activity logging and audit trail system",
+  "baseUrl": "/api/v1/activity-logs",
+  "authentication": {
+    "required": true,
+    "type": "JWT",
+    "header": "Authorization: Bearer <token>"
+  },
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/",
+      "operationId": "logActivity",
+      "summary": "Log a new activity",
+      "description": "Create a new activity log entry with optional geolocation enrichment",
+      "parameters": [
+        {
+          "name": "required",
+          "type": "string",
+          "required": true,
+          "description": "true"
+        },
+        {
+          "name": "schema",
+          "type": "string",
+          "required": true,
+          "description": "[object Object]"
+        }
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "operationId": "getActivityLogs",
+      "summary": "Query activity logs with pagination and filters",
+      "description": "Retrieve activity logs with advanced filtering, search, and pagination",
+      "queryParameters": {
+        "page": {
+          "type": "integer",
+          "default": 1,
+          "minimum": 1,
+          "description": "Page number"
+        },
+        "limit": {
+          "type": "integer",
+          "default": 50,
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Number of records per page"
+        },
+        "actorId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Filter by internal actor ID"
+        },
+        "externalActorId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Filter by external actor ID"
+        },
+        "actorType": {
+          "type": "string",
+          "enum": [
+            "internal",
+            "external"
+          ],
+          "description": "Filter by actor type"
+        },
+        "contextId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Filter by project/context ID"
+        },
+        "activityType": {
+          "type": "string",
+          "description": "Filter by single activity type"
+        },
+        "activityTypes": {
+          "type": "string",
+          "description": "Comma-separated list of activity types"
+        },
+        "search": {
+          "type": "string",
+          "description": "Search in activity type and description"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Filter activities after this date"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Filter activities before this date"
+        }
+      },
+      "parameters": []
+    },
+    {
+      "method": "GET",
+      "path": "/types",
+      "operationId": "getActivityTypes",
+      "summary": "Get all unique activity types",
+      "description": "Retrieve a list of all unique activity types that have been logged",
+      "parameters": []
+    },
+    {
+      "method": "GET",
+      "path": "/statistics",
+      "operationId": "getActivityStatistics",
+      "summary": "Get activity statistics",
+      "description": "Retrieve statistics and analytics about logged activities",
+      "queryParameters": {
+        "startDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Start date for statistics"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "End date for statistics"
+        },
+        "groupBy": {
+          "type": "string",
+          "enum": [
+            "type",
+            "actor",
+            "date",
+            "location"
+          ],
+          "default": "type",
+          "description": "Group statistics by dimension"
+        }
+      },
+      "parameters": []
+    },
+    {
+      "method": "GET",
+      "path": "/actor/{actorId}",
+      "operationId": "getActorActivities",
+      "summary": "Get activities for a specific actor",
+      "description": "Retrieve all activities performed by a specific actor (internal or external)",
+      "parameters": [],
+      "queryParameters": {
+        "actorType": {
+          "type": "string",
+          "enum": [
+            "internal",
+            "external"
+          ],
+          "description": "Type of actor"
+        },
+        "page": {
+          "type": "integer",
+          "default": 1
+        },
+        "limit": {
+          "type": "integer",
+          "default": 50,
+          "maximum": 100
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/context/{contextId}",
+      "operationId": "getContextActivities",
+      "summary": "Get activities for a specific context/project",
+      "description": "Retrieve all activities within a specific project or context",
+      "parameters": [],
+      "queryParameters": {
+        "page": {
+          "type": "integer",
+          "default": 1
+        },
+        "limit": {
+          "type": "integer",
+          "default": 50,
+          "maximum": 100
+        }
+      }
+    }
+  ],
+  "rateLimit": {
+    "enabled": true,
+    "maxRequests": 100,
+    "windowMs": 60000,
+    "message": "Too many requests. Please try again later."
+  },
+  "cors": {
+    "enabled": true,
+    "origins": [
+      "*"
+    ],
+    "methods": [
+      "GET",
+      "POST"
+    ],
+    "allowedHeaders": [
+      "Content-Type",
+      "Authorization"
+    ]
+  },
+  "basePath": "/api/activity-logging"
+}

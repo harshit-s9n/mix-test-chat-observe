@@ -1,0 +1,10 @@
+.git
+.env
+.env.local
+*.log
+merged-contracts/
+**/node_modules
+**/dist
+!packages/**/dist
+**/.tsbuildinfo
+**/coverage

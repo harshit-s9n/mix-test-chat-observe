@@ -1,0 +1,226 @@
+{
+  "featureId": "authentication-authorization",
+  "name": "Authentication & Authorization Service Events",
+  "version": "0.3.0",
+  "description": "Events published and subscribed by the authentication & authorization service",
+  "domain": "authentication",
+  "publishes": [
+    {
+      "eventType": "user.login_success",
+      "description": "Published when user successfully logs in",
+      "payload": {
+        "userId": "uuid",
+        "email": "string",
+        "roleId": "number",
+        "authMethod": "string (password|oauth|magic)",
+        "provider": "string (google|github|gitlab|gitea|local)",
+        "ipAddress": "string",
+        "userAgent": "string",
+        "timestamp": "ISO8601"
+      }
+    },
+    {
+      "eventType": "user.login_failed",
+      "description": "Published when login attempt fails",
+      "payload": {
+        "email": "string",
+        "reason": "string",
+        "authMethod": "string (password|oauth|magic)",
+        "provider": "string (google|github|gitlab|gitea|local)",
+        "ipAddress": "string",
+        "userAgent": "string",
+        "timestamp": "ISO8601"
+      }
+    },
+    {
+      "eventType": "user.logout",
+      "description": "Published when user logs out",
+      "payload": {
+        "userId": "uuid",
+        "sessionId": "string",
+        "ipAddress": "string",
+        "userAgent": "string",
+        "timestamp": "ISO8601"
+      }
+    },
+    {
+      "eventType": "user.password_reset_requested",
+      "description": "Published when password reset is requested",
+      "payload": {
+        "userId": "uuid",
+        "email": "string",
+        "resetToken": "string",
+        "expiresAt": "ISO8601",
+        "timestamp": "ISO8601"
+      }
+    },
+    {
+      "eventType": "user.password_reset_completed",
+      "description": "Published when password reset is completed",
+      "payload": {
+        "userId": "uuid",
+        "email": "string",
+        "timestamp": "ISO8601"
+      }
+    },
+    {
+      "eventType": "user.password_changed",
+      "description": "Published when user changes their password",
+      "payload": {
+        "userId": "uuid",
+        "changedBy": "uuid",
+        "timestamp": "ISO8601"
+      }
+    },
+    {
+      "eventType": "user.oauth_connected",
+      "description": "Published when user connects OAuth provider",
+      "payload": {
+        "userId": "uuid",
+        "provider": "string (google|github|gitlab|gitea)",
+        "providerUserId": "string",
+        "email": "string",
+        "timestamp": "ISO8601"
+      }
+    },
+    {
+      "eventType": "user.oauth_disconnected",
+      "description": "Published when user disconnects OAuth provider",
+      "payload": {
+        "userId": "uuid",
+        "provider": "string (google|github|gitlab|gitea)",
+        "timestamp": "ISO8601"
+      }
+    },
+    {
+      "eventType": "user.magic_link_generated",
+      "description": "Published when magic link is generated",
+      "payload": {
+        "userId": "uuid",
+        "email": "string",
+        "magicToken": "string",
+        "expiresAt": "ISO8601",
+        "timestamp": "ISO8601"
+      }
+    },
+    {
+      "eventType": "user.magic_link_used",
+      "description": "Published when magic link is successfully used",
+      "payload": {
+        "userId": "uuid",
+        "email": "string",
+        "magicToken": "string",
+        "timestamp": "ISO8601"
+      }
+    },
+    {
+      "eventType": "session.created",
+      "description": "Published when new session is created",
+      "payload": {
+        "sessionId": "string",
+        "userId": "uuid",
+        "userType": "string",
+        "roleId": "number",
+        "authMethod": "string (password|oauth|magic)",
+        "provider": "string (google|github|gitlab|gitea|local)",
+        "loginTime": "ISO8601",
+        "lastActivity": "ISO8601",
+        "idleTimeoutMinutes": "number",
+        "absoluteTimeoutMinutes": "number",
+        "ipAddress": "string",
+        "userAgent": "string",
+        "timestamp": "ISO8601"
+      }
+    },
+    {
+      "eventType": "session.destroyed",
+      "description": "Published when session is destroyed",
+      "payload": {
+        "sessionId": "string",
+        "userId": "uuid",
+        "reason": "string (logout|timeout|force)",
+        "timestamp": "ISO8601"
+      }
+    },
+    {
+      "eventType": "permission.checked",
+      "description": "Published when permission check is performed",
+      "payload": {
+        "userId": "uuid",
+        "resource": "string",
+        "action": "string",
+        "granted": "boolean",
+        "context": "object",
+        "timestamp": "ISO8601"
+      }
+    },
+    {
+      "eventType": "permission.granted",
+      "description": "Published when permission is granted to user",
+      "payload": {
+        "userId": "uuid",
+        "permissionId": "number",
+        "resource": "string",
+        "action": "string",
+        "grantedBy": "uuid",
+        "notes": "string",
+        "timestamp": "ISO8601"
+      }
+    },
+    {
+      "eventType": "permission.revoked",
+      "description": "Published when permission is revoked from user",
+      "payload": {
+        "userId": "uuid",
+        "permissionId": "number",
+        "resource": "string",
+        "action": "string",
+        "revokedBy": "uuid",
+        "timestamp": "ISO8601"
+      }
+    },
+    {
+      "eventType": "workspace.authentication_required",
+      "description": "Published when workspace-level authentication is required",
+      "payload": {
+        "workspaceId": "uuid",
+        "userId": "uuid",
+        "requiredRole": "string",
+        "timestamp": "ISO8601"
+      }
+    },
+    {
+      "eventType": "workspace.user_authenticated",
+      "description": "Published when user is authenticated at workspace level",
+      "payload": {
+        "workspaceId": "uuid",
+        "userId": "uuid",
+        "role": "string",
+        "permissions": "array",
+        "timestamp": "ISO8601"
+      }
+    }
+  ],
+  "subscribes": [
+    {
+      "eventType": "workspace.user_removed",
+      "description": "Handle user removal from workspace - invalidate sessions",
+      "handler": "handleWorkspaceUserRemoved"
+    },
+    {
+      "eventType": "workspace.role_changed",
+      "description": "Handle workspace role changes - update permissions",
+      "handler": "handleWorkspaceRoleChanged"
+    },
+    {
+      "eventType": "user.deactivated",
+      "description": "Handle user deactivation - terminate all sessions",
+      "handler": "handleUserDeactivated"
+    }
+  ],
+  "dependencies": [
+    "workspace-management",
+    "notification",
+    "user-management"
+  ]
+}

@@ -1,0 +1,3455 @@
+{
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/",
+      "operationId": "logActivity",
+      "summary": "Log a new activity",
+      "description": "Create a new activity log entry with optional geolocation enrichment",
+      "parameters": [
+        {
+          "name": "required",
+          "type": "string",
+          "required": true,
+          "description": "true"
+        },
+        {
+          "name": "schema",
+          "type": "string",
+          "required": true,
+          "description": "[object Object]"
+        }
+      ],
+      "service": "Activity Logging Service",
+      "fullPath": "/Activity Logging Service/"
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "operationId": "getActivityLogs",
+      "summary": "Query activity logs with pagination and filters",
+      "description": "Retrieve activity logs with advanced filtering, search, and pagination",
+      "queryParameters": {
+        "page": {
+          "type": "integer",
+          "default": 1,
+          "minimum": 1,
+          "description": "Page number"
+        },
+        "limit": {
+          "type": "integer",
+          "default": 50,
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Number of records per page"
+        },
+        "actorId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Filter by internal actor ID"
+        },
+        "externalActorId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Filter by external actor ID"
+        },
+        "actorType": {
+          "type": "string",
+          "enum": [
+            "internal",
+            "external"
+          ],
+          "description": "Filter by actor type"
+        },
+        "contextId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Filter by project/context ID"
+        },
+        "activityType": {
+          "type": "string",
+          "description": "Filter by single activity type"
+        },
+        "activityTypes": {
+          "type": "string",
+          "description": "Comma-separated list of activity types"
+        },
+        "search": {
+          "type": "string",
+          "description": "Search in activity type and description"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Filter activities after this date"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Filter activities before this date"
+        }
+      },
+      "parameters": [],
+      "service": "Activity Logging Service",
+      "fullPath": "/Activity Logging Service/"
+    },
+    {
+      "method": "GET",
+      "path": "/types",
+      "operationId": "getActivityTypes",
+      "summary": "Get all unique activity types",
+      "description": "Retrieve a list of all unique activity types that have been logged",
+      "parameters": [],
+      "service": "Activity Logging Service",
+      "fullPath": "/Activity Logging Service/types"
+    },
+    {
+      "method": "GET",
+      "path": "/statistics",
+      "operationId": "getActivityStatistics",
+      "summary": "Get activity statistics",
+      "description": "Retrieve statistics and analytics about logged activities",
+      "queryParameters": {
+        "startDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Start date for statistics"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date-time",
+          "description": "End date for statistics"
+        },
+        "groupBy": {
+          "type": "string",
+          "enum": [
+            "type",
+            "actor",
+            "date",
+            "location"
+          ],
+          "default": "type",
+          "description": "Group statistics by dimension"
+        }
+      },
+      "parameters": [],
+      "service": "Activity Logging Service",
+      "fullPath": "/Activity Logging Service/statistics"
+    },
+    {
+      "method": "GET",
+      "path": "/actor/{actorId}",
+      "operationId": "getActorActivities",
+      "summary": "Get activities for a specific actor",
+      "description": "Retrieve all activities performed by a specific actor (internal or external)",
+      "parameters": [],
+      "queryParameters": {
+        "actorType": {
+          "type": "string",
+          "enum": [
+            "internal",
+            "external"
+          ],
+          "description": "Type of actor"
+        },
+        "page": {
+          "type": "integer",
+          "default": 1
+        },
+        "limit": {
+          "type": "integer",
+          "default": 50,
+          "maximum": 100
+        }
+      },
+      "service": "Activity Logging Service",
+      "fullPath": "/Activity Logging Service/actor/{actorId}"
+    },
+    {
+      "method": "GET",
+      "path": "/context/{contextId}",
+      "operationId": "getContextActivities",
+      "summary": "Get activities for a specific context/project",
+      "description": "Retrieve all activities within a specific project or context",
+      "parameters": [],
+      "queryParameters": {
+        "page": {
+          "type": "integer",
+          "default": 1
+        },
+        "limit": {
+          "type": "integer",
+          "default": 50,
+          "maximum": 100
+        }
+      },
+      "service": "Activity Logging Service",
+      "fullPath": "/Activity Logging Service/context/{contextId}"
+    },
+    {
+      "method": "GET",
+      "path": "organizations/<slug:organization_slug>/heartbeat_check/<uuid:endpoint_id>/",
+      "summary": "GET organizations/<slug:organization_slug>/heartbeat_check/<uuid:endpoint_id>/",
+      "service": "Uptime Monitoring Service",
+      "fullPath": "/Uptime Monitoring Serviceorganizations/<slug:organization_slug>/heartbeat_check/<uuid:endpoint_id>/"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "summary": "Health check endpoint",
+      "description": "Returns service health status",
+      "source_file": "packages/medusa/src/commands/start.ts",
+      "source_line": 315,
+      "framework": "Express",
+      "service": "Cache Service",
+      "fullPath": "/Cache Service/health"
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "summary": "Root endpoint",
+      "description": "Service root endpoint",
+      "source_file": "packages/admin/admin-bundler/src/commands/serve.ts",
+      "source_line": 47,
+      "framework": "Express",
+      "service": "Cache Service",
+      "fullPath": "/Cache Service/"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "operationId": "login",
+      "summary": "Authenticate user with email/password",
+      "description": "Authenticate user with email/password and generate JWT tokens",
+      "requestBody": {
+        "type": "object",
+        "required": [
+          "email",
+          "password"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Login successful with JWT tokens",
+          "body": {
+            "message": "string",
+            "user": {
+              "id": "uuid",
+              "email": "string",
+              "name": "string",
+              "role_id": "number"
+            }
+          },
+          "cookies": {
+            "accessToken": "JWT token (1 hour expiry)",
+            "refreshToken": "JWT refresh token (7 day expiry)",
+            "sessionId": "Redis session identifier"
+          }
+        },
+        "401": {
+          "description": "Invalid credentials or inactive account"
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/auth/login"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "operationId": "logout",
+      "summary": "Logout user",
+      "description": "Logout user and invalidate tokens",
+      "responses": {
+        "200": {
+          "description": "Logout successful",
+          "body": {
+            "message": "string",
+            "success": "boolean"
+          }
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/auth/logout"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/refresh",
+      "operationId": "refreshToken",
+      "summary": "Refresh access token",
+      "description": "Refresh access token using refresh token",
+      "responses": {
+        "200": {
+          "description": "New access token generated",
+          "body": {
+            "success": "boolean"
+          }
+        },
+        "401": {
+          "description": "Invalid or expired refresh token"
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/auth/refresh"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/forgot-password",
+      "operationId": "forgotPassword",
+      "summary": "Request password reset",
+      "description": "Initiate password reset flow by sending reset email",
+      "requestBody": {
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Reset email sent (always success for security)",
+          "body": {
+            "message": "string",
+            "success": "boolean"
+          }
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/auth/forgot-password"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/reset-password",
+      "operationId": "resetPassword",
+      "summary": "Reset password",
+      "description": "Reset password using reset token",
+      "requestBody": {
+        "type": "object",
+        "required": [
+          "token",
+          "password"
+        ],
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 8
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Password reset successful",
+          "body": {
+            "message": "string",
+            "success": "boolean"
+          }
+        },
+        "400": {
+          "description": "Invalid or expired token"
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/auth/reset-password"
+    },
+    {
+      "method": "POST",
+      "path": "/auth/change-password",
+      "operationId": "changePassword",
+      "summary": "Change password",
+      "description": "Change password for authenticated user",
+      "authentication": "required",
+      "requestBody": {
+        "type": "object",
+        "required": [
+          "oldPassword",
+          "newPassword"
+        ],
+        "properties": {
+          "oldPassword": {
+            "type": "string"
+          },
+          "newPassword": {
+            "type": "string",
+            "minLength": 8
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Password changed successfully",
+          "body": {
+            "message": "string",
+            "success": "boolean"
+          }
+        },
+        "400": {
+          "description": "Invalid old password or password validation failed"
+        },
+        "401": {
+          "description": "Unauthorized"
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/auth/change-password"
+    },
+    {
+      "method": "GET",
+      "path": "/auth/me",
+      "operationId": "getCurrentUser",
+      "summary": "Get current user",
+      "description": "Get current authenticated user information",
+      "authentication": "required",
+      "responses": {
+        "200": {
+          "description": "Current user data",
+          "body": {
+            "id": "uuid",
+            "email": "string",
+            "name": "string",
+            "role_id": "number"
+          }
+        },
+        "401": {
+          "description": "Unauthorized"
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/auth/me"
+    },
+    {
+      "method": "POST",
+      "path": "/magic-generate",
+      "operationId": "generateMagicLink",
+      "summary": "Generate magic sign-in link",
+      "description": "Generate magic authentication link for passwordless login",
+      "requestBody": {
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Magic link generated and sent",
+          "body": {
+            "message": "string",
+            "success": "boolean"
+          }
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/magic-generate"
+    },
+    {
+      "method": "POST",
+      "path": "/magic-sign-in",
+      "operationId": "magicSignIn",
+      "summary": "Sign in with magic link",
+      "description": "Authenticate using magic link token",
+      "requestBody": {
+        "type": "object",
+        "required": [
+          "token"
+        ],
+        "properties": {
+          "token": {
+            "type": "string"
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Magic sign-in successful",
+          "body": {
+            "message": "string",
+            "user": {
+              "id": "uuid",
+              "email": "string",
+              "name": "string"
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid or expired magic token"
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/magic-sign-in"
+    },
+    {
+      "method": "POST",
+      "path": "/magic-sign-up",
+      "operationId": "magicSignUp",
+      "summary": "Sign up with magic link",
+      "description": "Register new user using magic link",
+      "requestBody": {
+        "type": "object",
+        "required": [
+          "email",
+          "name"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Magic sign-up link sent",
+          "body": {
+            "message": "string",
+            "success": "boolean"
+          }
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/magic-sign-up"
+    },
+    {
+      "method": "GET",
+      "path": "/google",
+      "operationId": "googleAuth",
+      "summary": "Google OAuth initiation",
+      "description": "Initiate Google OAuth authentication flow",
+      "responses": {
+        "302": {
+          "description": "Redirect to Google OAuth"
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/google"
+    },
+    {
+      "method": "GET",
+      "path": "/google/callback",
+      "operationId": "googleCallback",
+      "summary": "Google OAuth callback",
+      "description": "Handle Google OAuth callback and create session",
+      "queryParameters": {
+        "code": {
+          "type": "string",
+          "description": "Authorization code from Google"
+        },
+        "state": {
+          "type": "string",
+          "description": "CSRF state token"
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Google authentication successful",
+          "body": {
+            "message": "string",
+            "user": {
+              "id": "uuid",
+              "email": "string",
+              "name": "string"
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid authorization code"
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/google/callback"
+    },
+    {
+      "method": "GET",
+      "path": "/github",
+      "operationId": "githubAuth",
+      "summary": "GitHub OAuth initiation",
+      "description": "Initiate GitHub OAuth authentication flow",
+      "responses": {
+        "302": {
+          "description": "Redirect to GitHub OAuth"
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/github"
+    },
+    {
+      "method": "GET",
+      "path": "/github/callback",
+      "operationId": "githubCallback",
+      "summary": "GitHub OAuth callback",
+      "description": "Handle GitHub OAuth callback and create session",
+      "queryParameters": {
+        "code": {
+          "type": "string",
+          "description": "Authorization code from GitHub"
+        },
+        "state": {
+          "type": "string",
+          "description": "CSRF state token"
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "GitHub authentication successful",
+          "body": {
+            "message": "string",
+            "user": {
+              "id": "uuid",
+              "email": "string",
+              "name": "string"
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid authorization code"
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/github/callback"
+    },
+    {
+      "method": "GET",
+      "path": "/gitlab",
+      "operationId": "gitlabAuth",
+      "summary": "GitLab OAuth initiation",
+      "description": "Initiate GitLab OAuth authentication flow",
+      "responses": {
+        "302": {
+          "description": "Redirect to GitLab OAuth"
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/gitlab"
+    },
+    {
+      "method": "GET",
+      "path": "/gitlab/callback",
+      "operationId": "gitlabCallback",
+      "summary": "GitLab OAuth callback",
+      "description": "Handle GitLab OAuth callback and create session",
+      "queryParameters": {
+        "code": {
+          "type": "string",
+          "description": "Authorization code from GitLab"
+        },
+        "state": {
+          "type": "string",
+          "description": "CSRF state token"
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "GitLab authentication successful",
+          "body": {
+            "message": "string",
+            "user": {
+              "id": "uuid",
+              "email": "string",
+              "name": "string"
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid authorization code"
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/gitlab/callback"
+    },
+    {
+      "method": "GET",
+      "path": "/gitea",
+      "operationId": "giteaAuth",
+      "summary": "Gitea OAuth initiation",
+      "description": "Initiate Gitea OAuth authentication flow",
+      "responses": {
+        "302": {
+          "description": "Redirect to Gitea OAuth"
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/gitea"
+    },
+    {
+      "method": "GET",
+      "path": "/gitea/callback",
+      "operationId": "giteaCallback",
+      "summary": "Gitea OAuth callback",
+      "description": "Handle Gitea OAuth callback and create session",
+      "queryParameters": {
+        "code": {
+          "type": "string",
+          "description": "Authorization code from Gitea"
+        },
+        "state": {
+          "type": "string",
+          "description": "CSRF state token"
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Gitea authentication successful",
+          "body": {
+            "message": "string",
+            "user": {
+              "id": "uuid",
+              "email": "string",
+              "name": "string"
+            }
+          }
+        },
+        "400": {
+          "description": "Invalid authorization code"
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/gitea/callback"
+    },
+    {
+      "method": "POST",
+      "path": "/email-check",
+      "operationId": "checkEmail",
+      "summary": "Check email availability",
+      "description": "Check if email is available for registration",
+      "requestBody": {
+        "type": "object",
+        "required": [
+          "email"
+        ],
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Email availability status",
+          "body": {
+            "available": "boolean",
+            "message": "string"
+          }
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/email-check"
+    },
+    {
+      "method": "GET",
+      "path": "/get-csrf-token",
+      "operationId": "getCSRFToken",
+      "summary": "Get CSRF token",
+      "description": "Retrieve CSRF token for form submissions",
+      "responses": {
+        "200": {
+          "description": "CSRF token retrieved",
+          "body": {
+            "csrfToken": "string"
+          }
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/get-csrf-token"
+    },
+    {
+      "method": "POST",
+      "path": "/permissions/check",
+      "operationId": "checkPermission",
+      "summary": "Check permission",
+      "description": "Check if user has specific permission",
+      "authentication": "required",
+      "requestBody": {
+        "type": "object",
+        "required": [
+          "resource",
+          "action"
+        ],
+        "properties": {
+          "resource": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Permission check result",
+          "body": {
+            "hasPermission": "boolean",
+            "resource": "string",
+            "action": "string"
+          }
+        },
+        "401": {
+          "description": "Unauthorized"
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/permissions/check"
+    },
+    {
+      "method": "GET",
+      "path": "/permissions/me",
+      "operationId": "getMyPermissions",
+      "summary": "Get user permissions",
+      "description": "Get all permissions for current user",
+      "authentication": "required",
+      "responses": {
+        "200": {
+          "description": "User permissions list",
+          "body": {
+            "permissions": [
+              {
+                "resource": "string",
+                "action": "string",
+                "granted": "boolean"
+              }
+            ],
+            "userId": "uuid",
+            "roleId": "number"
+          }
+        },
+        "401": {
+          "description": "Unauthorized"
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/permissions/me"
+    },
+    {
+      "method": "GET",
+      "path": "/permissions/matrix-roles",
+      "operationId": "getPermissionMatrix",
+      "summary": "Get permission matrix",
+      "description": "Get permission matrix for all roles",
+      "authentication": "required",
+      "responses": {
+        "200": {
+          "description": "Permission matrix",
+          "body": {
+            "matrix": "array"
+          }
+        },
+        "401": {
+          "description": "Unauthorized"
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/permissions/matrix-roles"
+    },
+    {
+      "method": "GET",
+      "path": "/roles",
+      "operationId": "getRoles",
+      "summary": "Get all roles",
+      "description": "Get all available roles",
+      "authentication": "required",
+      "responses": {
+        "200": {
+          "description": "List of roles",
+          "body": {
+            "roles": [
+              {
+                "id": "number",
+                "role": "string",
+                "description": "string"
+              }
+            ]
+          }
+        },
+        "401": {
+          "description": "Unauthorized"
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/roles"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "operationId": "healthCheck",
+      "summary": "Health check",
+      "description": "Health check endpoint",
+      "responses": {
+        "200": {
+          "description": "Service is healthy",
+          "body": {
+            "status": "ok",
+            "service": "authentication-authorization",
+            "timestamp": "string"
+          }
+        }
+      },
+      "service": "Authentication Authorization",
+      "fullPath": "/Authentication Authorization/health"
+    },
+    {
+      "path": "/messages",
+      "method": "POST",
+      "summary": "Send a direct message",
+      "authentication": "required",
+      "description": "POST /messages",
+      "parameters": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "object"
+        },
+        {
+          "name": "required",
+          "type": "string",
+          "required": true,
+          "description": "recipient_id,recipient_type,content"
+        },
+        {
+          "name": "properties",
+          "type": "string",
+          "required": true,
+          "description": "[object Object]"
+        }
+      ],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/messages"
+    },
+    {
+      "path": "/messages",
+      "method": "GET",
+      "summary": "Get messages in a conversation",
+      "authentication": "required",
+      "queryParameters": {
+        "userId": {
+          "type": "string",
+          "required": true
+        },
+        "userType": {
+          "type": "string",
+          "enum": [
+            "staff",
+            "participant"
+          ],
+          "required": true
+        },
+        "limit": {
+          "type": "integer",
+          "default": 50
+        },
+        "offset": {
+          "type": "integer",
+          "default": 0
+        }
+      },
+      "description": "GET /messages",
+      "parameters": [],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/messages"
+    },
+    {
+      "path": "/messages/{messageId}",
+      "method": "GET",
+      "summary": "Get a specific message",
+      "authentication": "required",
+      "description": "GET /messages/{messageId}",
+      "parameters": [],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/messages/{messageId}"
+    },
+    {
+      "path": "/messages/{messageId}",
+      "method": "PUT",
+      "summary": "Edit a message (sender only)",
+      "authentication": "required",
+      "description": "PUT /messages/{messageId}",
+      "parameters": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "object"
+        },
+        {
+          "name": "required",
+          "type": "string",
+          "required": true,
+          "description": "content"
+        },
+        {
+          "name": "properties",
+          "type": "string",
+          "required": true,
+          "description": "[object Object]"
+        }
+      ],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/messages/{messageId}"
+    },
+    {
+      "path": "/messages/{messageId}",
+      "method": "DELETE",
+      "summary": "Delete a message (soft delete, sender only)",
+      "authentication": "required",
+      "description": "DELETE /messages/{messageId}",
+      "parameters": [],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/messages/{messageId}"
+    },
+    {
+      "path": "/messages/{messageId}/translate",
+      "method": "POST",
+      "summary": "Translate a message to a specific language",
+      "authentication": "required",
+      "description": "POST /messages/{messageId}/translate",
+      "parameters": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "object"
+        },
+        {
+          "name": "required",
+          "type": "string",
+          "required": true,
+          "description": "messageType"
+        },
+        {
+          "name": "properties",
+          "type": "string",
+          "required": true,
+          "description": "[object Object]"
+        }
+      ],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/messages/{messageId}/translate"
+    },
+    {
+      "path": "/messages/{messageId}/replies",
+      "method": "GET",
+      "summary": "Get thread replies for a message",
+      "authentication": "required",
+      "queryParameters": {
+        "messageType": {
+          "type": "string",
+          "enum": [
+            "direct",
+            "channel"
+          ],
+          "required": true
+        },
+        "limit": {
+          "type": "integer",
+          "default": 50
+        },
+        "offset": {
+          "type": "integer",
+          "default": 0
+        }
+      },
+      "description": "GET /messages/{messageId}/replies",
+      "parameters": [],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/messages/{messageId}/replies"
+    },
+    {
+      "path": "/messages/{messageId}/replies",
+      "method": "POST",
+      "summary": "Reply to a message (thread)",
+      "authentication": "required",
+      "description": "POST /messages/{messageId}/replies",
+      "parameters": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "object"
+        },
+        {
+          "name": "required",
+          "type": "string",
+          "required": true,
+          "description": "content,messageType"
+        },
+        {
+          "name": "properties",
+          "type": "string",
+          "required": true,
+          "description": "[object Object]"
+        }
+      ],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/messages/{messageId}/replies"
+    },
+    {
+      "path": "/reactions",
+      "method": "POST",
+      "summary": "Add a reaction to a message",
+      "authentication": "required",
+      "description": "POST /reactions",
+      "parameters": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "object"
+        },
+        {
+          "name": "required",
+          "type": "string",
+          "required": true,
+          "description": "message_id,emoji,message_type"
+        },
+        {
+          "name": "properties",
+          "type": "string",
+          "required": true,
+          "description": "[object Object]"
+        }
+      ],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/reactions"
+    },
+    {
+      "path": "/reactions",
+      "method": "DELETE",
+      "summary": "Remove a reaction from a message",
+      "authentication": "required",
+      "queryParameters": {
+        "message_id": {
+          "type": "string",
+          "required": true
+        },
+        "message_type": {
+          "type": "string",
+          "enum": [
+            "direct",
+            "channel"
+          ],
+          "required": true
+        }
+      },
+      "description": "DELETE /reactions",
+      "parameters": [],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/reactions"
+    },
+    {
+      "path": "/files/upload",
+      "method": "POST",
+      "summary": "Upload a file attachment (direct upload)",
+      "authentication": "required",
+      "contentType": "multipart/form-data",
+      "description": "POST /files/upload",
+      "parameters": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "object"
+        },
+        {
+          "name": "required",
+          "type": "string",
+          "required": true,
+          "description": "file,messageType,messageId"
+        },
+        {
+          "name": "properties",
+          "type": "string",
+          "required": true,
+          "description": "[object Object]"
+        }
+      ],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/files/upload"
+    },
+    {
+      "path": "/files/{fileId}",
+      "method": "GET",
+      "summary": "Download/stream a file",
+      "authentication": "required",
+      "description": "GET /files/{fileId}",
+      "parameters": [],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/files/{fileId}"
+    },
+    {
+      "path": "/files/{fileId}/transcribe",
+      "method": "POST",
+      "summary": "Transcribe an audio file (voice message)",
+      "authentication": "required",
+      "description": "POST /files/{fileId}/transcribe",
+      "parameters": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "object"
+        },
+        {
+          "name": "properties",
+          "type": "string",
+          "required": true,
+          "description": "[object Object]"
+        }
+      ],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/files/{fileId}/transcribe"
+    },
+    {
+      "path": "/files/{fileId}/translate",
+      "method": "POST",
+      "summary": "Translate transcription of an audio file",
+      "authentication": "required",
+      "description": "POST /files/{fileId}/translate",
+      "parameters": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "object"
+        },
+        {
+          "name": "required",
+          "type": "string",
+          "required": true,
+          "description": "targetLanguage"
+        },
+        {
+          "name": "properties",
+          "type": "string",
+          "required": true,
+          "description": "[object Object]"
+        }
+      ],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/files/{fileId}/translate"
+    },
+    {
+      "path": "/resumable-uploads",
+      "method": "POST",
+      "summary": "Initialize a resumable upload session",
+      "authentication": "required",
+      "description": "POST /resumable-uploads",
+      "parameters": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "object"
+        },
+        {
+          "name": "required",
+          "type": "string",
+          "required": true,
+          "description": "fileName,fileSize,fileType,messageType,messageId"
+        },
+        {
+          "name": "properties",
+          "type": "string",
+          "required": true,
+          "description": "[object Object]"
+        }
+      ],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/resumable-uploads"
+    },
+    {
+      "path": "/resumable-uploads/{uploadId}/chunks/{chunkIndex}",
+      "method": "POST",
+      "summary": "Upload a chunk in a resumable upload",
+      "authentication": "required",
+      "contentType": "multipart/form-data",
+      "description": "POST /resumable-uploads/{uploadId}/chunks/{chunkIndex}",
+      "parameters": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "object"
+        },
+        {
+          "name": "required",
+          "type": "string",
+          "required": true,
+          "description": "chunk"
+        },
+        {
+          "name": "properties",
+          "type": "string",
+          "required": true,
+          "description": "[object Object]"
+        }
+      ],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/resumable-uploads/{uploadId}/chunks/{chunkIndex}"
+    },
+    {
+      "path": "/resumable-uploads/{uploadId}/complete",
+      "method": "POST",
+      "summary": "Complete a resumable upload",
+      "authentication": "required",
+      "description": "POST /resumable-uploads/{uploadId}/complete",
+      "parameters": [],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/resumable-uploads/{uploadId}/complete"
+    },
+    {
+      "path": "/conversations",
+      "method": "GET",
+      "summary": "List all conversations for current user",
+      "authentication": "required",
+      "description": "GET /conversations",
+      "parameters": [],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/conversations"
+    },
+    {
+      "path": "/presence",
+      "method": "GET",
+      "summary": "Get current user's presence",
+      "authentication": "required",
+      "description": "GET /presence",
+      "parameters": [],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/presence"
+    },
+    {
+      "path": "/presence",
+      "method": "PUT",
+      "summary": "Update user presence status",
+      "authentication": "required",
+      "description": "PUT /presence",
+      "parameters": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "object"
+        },
+        {
+          "name": "required",
+          "type": "string",
+          "required": true,
+          "description": "status"
+        },
+        {
+          "name": "properties",
+          "type": "string",
+          "required": true,
+          "description": "[object Object]"
+        }
+      ],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/presence"
+    },
+    {
+      "path": "/client-channels",
+      "method": "GET",
+      "summary": "List channels organized by client/user",
+      "authentication": "required",
+      "description": "GET /client-channels",
+      "parameters": [],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/client-channels"
+    },
+    {
+      "path": "/search",
+      "method": "GET",
+      "summary": "Search messages",
+      "authentication": "required",
+      "queryParameters": {
+        "query": {
+          "type": "string",
+          "required": true
+        },
+        "channelId": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        },
+        "startDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "endDate": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "limit": {
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "description": "GET /search",
+      "parameters": [],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/search"
+    },
+    {
+      "path": "/summarize",
+      "method": "POST",
+      "summary": "Generate AI summary of conversation",
+      "authentication": "required",
+      "description": "POST /summarize",
+      "parameters": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "object"
+        },
+        {
+          "name": "required",
+          "type": "string",
+          "required": true,
+          "description": "conversationType"
+        },
+        {
+          "name": "properties",
+          "type": "string",
+          "required": true,
+          "description": "[object Object]"
+        }
+      ],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/summarize"
+    },
+    {
+      "path": "/preferences",
+      "method": "GET",
+      "summary": "Get user's chat preferences",
+      "authentication": "required",
+      "description": "GET /preferences",
+      "parameters": [],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/preferences"
+    },
+    {
+      "path": "/preferences",
+      "method": "PUT",
+      "summary": "Update user's chat preferences",
+      "authentication": "required",
+      "description": "PUT /preferences",
+      "parameters": [
+        {
+          "name": "type",
+          "type": "string",
+          "required": true,
+          "description": "object"
+        },
+        {
+          "name": "properties",
+          "type": "string",
+          "required": true,
+          "description": "[object Object]"
+        }
+      ],
+      "service": "Chat Messaging Service",
+      "fullPath": "/Chat Messaging Service/preferences"
+    }
+  ],
+  "services": {
+    "Activity Logging Service": {
+      "featureId": "activity-logging",
+      "name": "Activity Logging & Audit Service API Contract",
+      "version": "1.0.0",
+      "description": "API contract for comprehensive activity logging and audit trail system",
+      "baseUrl": "/api/v1/activity-logs",
+      "authentication": {
+        "required": true,
+        "type": "JWT",
+        "header": "Authorization: Bearer <token>"
+      },
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/",
+          "operationId": "logActivity",
+          "summary": "Log a new activity",
+          "description": "Create a new activity log entry with optional geolocation enrichment",
+          "parameters": [
+            {
+              "name": "required",
+              "type": "string",
+              "required": true,
+              "description": "true"
+            },
+            {
+              "name": "schema",
+              "type": "string",
+              "required": true,
+              "description": "[object Object]"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "path": "/",
+          "operationId": "getActivityLogs",
+          "summary": "Query activity logs with pagination and filters",
+          "description": "Retrieve activity logs with advanced filtering, search, and pagination",
+          "queryParameters": {
+            "page": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1,
+              "description": "Page number"
+            },
+            "limit": {
+              "type": "integer",
+              "default": 50,
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Number of records per page"
+            },
+            "actorId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Filter by internal actor ID"
+            },
+            "externalActorId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Filter by external actor ID"
+            },
+            "actorType": {
+              "type": "string",
+              "enum": [
+                "internal",
+                "external"
+              ],
+              "description": "Filter by actor type"
+            },
+            "contextId": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Filter by project/context ID"
+            },
+            "activityType": {
+              "type": "string",
+              "description": "Filter by single activity type"
+            },
+            "activityTypes": {
+              "type": "string",
+              "description": "Comma-separated list of activity types"
+            },
+            "search": {
+              "type": "string",
+              "description": "Search in activity type and description"
+            },
+            "startDate": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Filter activities after this date"
+            },
+            "endDate": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Filter activities before this date"
+            }
+          },
+          "parameters": []
+        },
+        {
+          "method": "GET",
+          "path": "/types",
+          "operationId": "getActivityTypes",
+          "summary": "Get all unique activity types",
+          "description": "Retrieve a list of all unique activity types that have been logged",
+          "parameters": []
+        },
+        {
+          "method": "GET",
+          "path": "/statistics",
+          "operationId": "getActivityStatistics",
+          "summary": "Get activity statistics",
+          "description": "Retrieve statistics and analytics about logged activities",
+          "queryParameters": {
+            "startDate": {
+              "type": "string",
+              "format": "date-time",
+              "description": "Start date for statistics"
+            },
+            "endDate": {
+              "type": "string",
+              "format": "date-time",
+              "description": "End date for statistics"
+            },
+            "groupBy": {
+              "type": "string",
+              "enum": [
+                "type",
+                "actor",
+                "date",
+                "location"
+              ],
+              "default": "type",
+              "description": "Group statistics by dimension"
+            }
+          },
+          "parameters": []
+        },
+        {
+          "method": "GET",
+          "path": "/actor/{actorId}",
+          "operationId": "getActorActivities",
+          "summary": "Get activities for a specific actor",
+          "description": "Retrieve all activities performed by a specific actor (internal or external)",
+          "parameters": [],
+          "queryParameters": {
+            "actorType": {
+              "type": "string",
+              "enum": [
+                "internal",
+                "external"
+              ],
+              "description": "Type of actor"
+            },
+            "page": {
+              "type": "integer",
+              "default": 1
+            },
+            "limit": {
+              "type": "integer",
+              "default": 50,
+              "maximum": 100
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/context/{contextId}",
+          "operationId": "getContextActivities",
+          "summary": "Get activities for a specific context/project",
+          "description": "Retrieve all activities within a specific project or context",
+          "parameters": [],
+          "queryParameters": {
+            "page": {
+              "type": "integer",
+              "default": 1
+            },
+            "limit": {
+              "type": "integer",
+              "default": 50,
+              "maximum": 100
+            }
+          }
+        }
+      ],
+      "rateLimit": {
+        "enabled": true,
+        "maxRequests": 100,
+        "windowMs": 60000,
+        "message": "Too many requests. Please try again later."
+      },
+      "cors": {
+        "enabled": true,
+        "origins": [
+          "*"
+        ],
+        "methods": [
+          "GET",
+          "POST"
+        ],
+        "allowedHeaders": [
+          "Content-Type",
+          "Authorization"
+        ]
+      },
+      "basePath": "/api/activity-logging"
+    },
+    "Uptime Monitoring Service": {
+      "featureId": "uptime-monitoring-service",
+      "name": "Uptime_Monitoring_Service",
+      "version": "1.0.0",
+      "basePath": "/api/uptime-monitoring-service",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "organizations/<slug:organization_slug>/heartbeat_check/<uuid:endpoint_id>/",
+          "summary": "GET organizations/<slug:organization_slug>/heartbeat_check/<uuid:endpoint_id>/"
+        }
+      ]
+    },
+    "Cache Service": {
+      "featureId": "cache-service",
+      "name": "Cache_Service",
+      "version": "1.0.0",
+      "basePath": "/api/cache-service",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/health",
+          "summary": "Health check endpoint",
+          "description": "Returns service health status",
+          "source_file": "packages/medusa/src/commands/start.ts",
+          "source_line": 315,
+          "framework": "Express"
+        },
+        {
+          "method": "GET",
+          "path": "/",
+          "summary": "Root endpoint",
+          "description": "Service root endpoint",
+          "source_file": "packages/admin/admin-bundler/src/commands/serve.ts",
+          "source_line": 47,
+          "framework": "Express"
+        }
+      ]
+    },
+    "Authentication Authorization": {
+      "featureId": "authentication-authorization",
+      "name": "Authentication & Authorization Service API Contract",
+      "version": "0.3.0",
+      "description": "Comprehensive authentication service with OAuth providers, magic links, password management, and workspace-level authentication",
+      "basePath": "/api/authentication-authorization",
+      "authentication": {
+        "required": true,
+        "type": "JWT",
+        "header": "Authorization: Bearer <token>"
+      },
+      "endpoints": [
+        {
+          "method": "POST",
+          "path": "/auth/login",
+          "operationId": "login",
+          "summary": "Authenticate user with email/password",
+          "description": "Authenticate user with email/password and generate JWT tokens",
+          "requestBody": {
+            "type": "object",
+            "required": [
+              "email",
+              "password"
+            ],
+            "properties": {
+              "email": {
+                "type": "string",
+                "format": "email"
+              },
+              "password": {
+                "type": "string"
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Login successful with JWT tokens",
+              "body": {
+                "message": "string",
+                "user": {
+                  "id": "uuid",
+                  "email": "string",
+                  "name": "string",
+                  "role_id": "number"
+                }
+              },
+              "cookies": {
+                "accessToken": "JWT token (1 hour expiry)",
+                "refreshToken": "JWT refresh token (7 day expiry)",
+                "sessionId": "Redis session identifier"
+              }
+            },
+            "401": {
+              "description": "Invalid credentials or inactive account"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/auth/logout",
+          "operationId": "logout",
+          "summary": "Logout user",
+          "description": "Logout user and invalidate tokens",
+          "responses": {
+            "200": {
+              "description": "Logout successful",
+              "body": {
+                "message": "string",
+                "success": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/auth/refresh",
+          "operationId": "refreshToken",
+          "summary": "Refresh access token",
+          "description": "Refresh access token using refresh token",
+          "responses": {
+            "200": {
+              "description": "New access token generated",
+              "body": {
+                "success": "boolean"
+              }
+            },
+            "401": {
+              "description": "Invalid or expired refresh token"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/auth/forgot-password",
+          "operationId": "forgotPassword",
+          "summary": "Request password reset",
+          "description": "Initiate password reset flow by sending reset email",
+          "requestBody": {
+            "type": "object",
+            "required": [
+              "email"
+            ],
+            "properties": {
+              "email": {
+                "type": "string",
+                "format": "email"
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Reset email sent (always success for security)",
+              "body": {
+                "message": "string",
+                "success": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/auth/reset-password",
+          "operationId": "resetPassword",
+          "summary": "Reset password",
+          "description": "Reset password using reset token",
+          "requestBody": {
+            "type": "object",
+            "required": [
+              "token",
+              "password"
+            ],
+            "properties": {
+              "token": {
+                "type": "string"
+              },
+              "password": {
+                "type": "string",
+                "minLength": 8
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Password reset successful",
+              "body": {
+                "message": "string",
+                "success": "boolean"
+              }
+            },
+            "400": {
+              "description": "Invalid or expired token"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/auth/change-password",
+          "operationId": "changePassword",
+          "summary": "Change password",
+          "description": "Change password for authenticated user",
+          "authentication": "required",
+          "requestBody": {
+            "type": "object",
+            "required": [
+              "oldPassword",
+              "newPassword"
+            ],
+            "properties": {
+              "oldPassword": {
+                "type": "string"
+              },
+              "newPassword": {
+                "type": "string",
+                "minLength": 8
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Password changed successfully",
+              "body": {
+                "message": "string",
+                "success": "boolean"
+              }
+            },
+            "400": {
+              "description": "Invalid old password or password validation failed"
+            },
+            "401": {
+              "description": "Unauthorized"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/auth/me",
+          "operationId": "getCurrentUser",
+          "summary": "Get current user",
+          "description": "Get current authenticated user information",
+          "authentication": "required",
+          "responses": {
+            "200": {
+              "description": "Current user data",
+              "body": {
+                "id": "uuid",
+                "email": "string",
+                "name": "string",
+                "role_id": "number"
+              }
+            },
+            "401": {
+              "description": "Unauthorized"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/magic-generate",
+          "operationId": "generateMagicLink",
+          "summary": "Generate magic sign-in link",
+          "description": "Generate magic authentication link for passwordless login",
+          "requestBody": {
+            "type": "object",
+            "required": [
+              "email"
+            ],
+            "properties": {
+              "email": {
+                "type": "string",
+                "format": "email"
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Magic link generated and sent",
+              "body": {
+                "message": "string",
+                "success": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/magic-sign-in",
+          "operationId": "magicSignIn",
+          "summary": "Sign in with magic link",
+          "description": "Authenticate using magic link token",
+          "requestBody": {
+            "type": "object",
+            "required": [
+              "token"
+            ],
+            "properties": {
+              "token": {
+                "type": "string"
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Magic sign-in successful",
+              "body": {
+                "message": "string",
+                "user": {
+                  "id": "uuid",
+                  "email": "string",
+                  "name": "string"
+                }
+              }
+            },
+            "400": {
+              "description": "Invalid or expired magic token"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/magic-sign-up",
+          "operationId": "magicSignUp",
+          "summary": "Sign up with magic link",
+          "description": "Register new user using magic link",
+          "requestBody": {
+            "type": "object",
+            "required": [
+              "email",
+              "name"
+            ],
+            "properties": {
+              "email": {
+                "type": "string",
+                "format": "email"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Magic sign-up link sent",
+              "body": {
+                "message": "string",
+                "success": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/google",
+          "operationId": "googleAuth",
+          "summary": "Google OAuth initiation",
+          "description": "Initiate Google OAuth authentication flow",
+          "responses": {
+            "302": {
+              "description": "Redirect to Google OAuth"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/google/callback",
+          "operationId": "googleCallback",
+          "summary": "Google OAuth callback",
+          "description": "Handle Google OAuth callback and create session",
+          "queryParameters": {
+            "code": {
+              "type": "string",
+              "description": "Authorization code from Google"
+            },
+            "state": {
+              "type": "string",
+              "description": "CSRF state token"
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Google authentication successful",
+              "body": {
+                "message": "string",
+                "user": {
+                  "id": "uuid",
+                  "email": "string",
+                  "name": "string"
+                }
+              }
+            },
+            "400": {
+              "description": "Invalid authorization code"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/github",
+          "operationId": "githubAuth",
+          "summary": "GitHub OAuth initiation",
+          "description": "Initiate GitHub OAuth authentication flow",
+          "responses": {
+            "302": {
+              "description": "Redirect to GitHub OAuth"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/github/callback",
+          "operationId": "githubCallback",
+          "summary": "GitHub OAuth callback",
+          "description": "Handle GitHub OAuth callback and create session",
+          "queryParameters": {
+            "code": {
+              "type": "string",
+              "description": "Authorization code from GitHub"
+            },
+            "state": {
+              "type": "string",
+              "description": "CSRF state token"
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "GitHub authentication successful",
+              "body": {
+                "message": "string",
+                "user": {
+                  "id": "uuid",
+                  "email": "string",
+                  "name": "string"
+                }
+              }
+            },
+            "400": {
+              "description": "Invalid authorization code"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/gitlab",
+          "operationId": "gitlabAuth",
+          "summary": "GitLab OAuth initiation",
+          "description": "Initiate GitLab OAuth authentication flow",
+          "responses": {
+            "302": {
+              "description": "Redirect to GitLab OAuth"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/gitlab/callback",
+          "operationId": "gitlabCallback",
+          "summary": "GitLab OAuth callback",
+          "description": "Handle GitLab OAuth callback and create session",
+          "queryParameters": {
+            "code": {
+              "type": "string",
+              "description": "Authorization code from GitLab"
+            },
+            "state": {
+              "type": "string",
+              "description": "CSRF state token"
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "GitLab authentication successful",
+              "body": {
+                "message": "string",
+                "user": {
+                  "id": "uuid",
+                  "email": "string",
+                  "name": "string"
+                }
+              }
+            },
+            "400": {
+              "description": "Invalid authorization code"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/gitea",
+          "operationId": "giteaAuth",
+          "summary": "Gitea OAuth initiation",
+          "description": "Initiate Gitea OAuth authentication flow",
+          "responses": {
+            "302": {
+              "description": "Redirect to Gitea OAuth"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/gitea/callback",
+          "operationId": "giteaCallback",
+          "summary": "Gitea OAuth callback",
+          "description": "Handle Gitea OAuth callback and create session",
+          "queryParameters": {
+            "code": {
+              "type": "string",
+              "description": "Authorization code from Gitea"
+            },
+            "state": {
+              "type": "string",
+              "description": "CSRF state token"
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Gitea authentication successful",
+              "body": {
+                "message": "string",
+                "user": {
+                  "id": "uuid",
+                  "email": "string",
+                  "name": "string"
+                }
+              }
+            },
+            "400": {
+              "description": "Invalid authorization code"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/email-check",
+          "operationId": "checkEmail",
+          "summary": "Check email availability",
+          "description": "Check if email is available for registration",
+          "requestBody": {
+            "type": "object",
+            "required": [
+              "email"
+            ],
+            "properties": {
+              "email": {
+                "type": "string",
+                "format": "email"
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Email availability status",
+              "body": {
+                "available": "boolean",
+                "message": "string"
+              }
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/get-csrf-token",
+          "operationId": "getCSRFToken",
+          "summary": "Get CSRF token",
+          "description": "Retrieve CSRF token for form submissions",
+          "responses": {
+            "200": {
+              "description": "CSRF token retrieved",
+              "body": {
+                "csrfToken": "string"
+              }
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/permissions/check",
+          "operationId": "checkPermission",
+          "summary": "Check permission",
+          "description": "Check if user has specific permission",
+          "authentication": "required",
+          "requestBody": {
+            "type": "object",
+            "required": [
+              "resource",
+              "action"
+            ],
+            "properties": {
+              "resource": {
+                "type": "string"
+              },
+              "action": {
+                "type": "string"
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Permission check result",
+              "body": {
+                "hasPermission": "boolean",
+                "resource": "string",
+                "action": "string"
+              }
+            },
+            "401": {
+              "description": "Unauthorized"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/permissions/me",
+          "operationId": "getMyPermissions",
+          "summary": "Get user permissions",
+          "description": "Get all permissions for current user",
+          "authentication": "required",
+          "responses": {
+            "200": {
+              "description": "User permissions list",
+              "body": {
+                "permissions": [
+                  {
+                    "resource": "string",
+                    "action": "string",
+                    "granted": "boolean"
+                  }
+                ],
+                "userId": "uuid",
+                "roleId": "number"
+              }
+            },
+            "401": {
+              "description": "Unauthorized"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/permissions/matrix-roles",
+          "operationId": "getPermissionMatrix",
+          "summary": "Get permission matrix",
+          "description": "Get permission matrix for all roles",
+          "authentication": "required",
+          "responses": {
+            "200": {
+              "description": "Permission matrix",
+              "body": {
+                "matrix": "array"
+              }
+            },
+            "401": {
+              "description": "Unauthorized"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/roles",
+          "operationId": "getRoles",
+          "summary": "Get all roles",
+          "description": "Get all available roles",
+          "authentication": "required",
+          "responses": {
+            "200": {
+              "description": "List of roles",
+              "body": {
+                "roles": [
+                  {
+                    "id": "number",
+                    "role": "string",
+                    "description": "string"
+                  }
+                ]
+              }
+            },
+            "401": {
+              "description": "Unauthorized"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/health",
+          "operationId": "healthCheck",
+          "summary": "Health check",
+          "description": "Health check endpoint",
+          "responses": {
+            "200": {
+              "description": "Service is healthy",
+              "body": {
+                "status": "ok",
+                "service": "authentication-authorization",
+                "timestamp": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Chat Messaging Service": {
+      "$schema": "https://json-schema.org/draft-07/schema#",
+      "title": "Chat & Messaging Service - API Contract",
+      "version": "1.1.0",
+      "description": "Complete real-time messaging service with WebSocket support, file uploads, voice transcription, translation, channels, and presence tracking",
+      "baseUrl": "/api/v1/chat",
+      "authentication": {
+        "type": "JWT",
+        "required": true,
+        "tokenLocation": [
+          "cookie:accessToken",
+          "cookie:p_accessToken",
+          "header:Authorization"
+        ],
+        "userTypes": [
+          "staff",
+          "participant"
+        ]
+      },
+      "endpoints": [
+        {
+          "path": "/messages",
+          "method": "POST",
+          "summary": "Send a direct message",
+          "authentication": "required",
+          "description": "POST /messages",
+          "parameters": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "description": "object"
+            },
+            {
+              "name": "required",
+              "type": "string",
+              "required": true,
+              "description": "recipient_id,recipient_type,content"
+            },
+            {
+              "name": "properties",
+              "type": "string",
+              "required": true,
+              "description": "[object Object]"
+            }
+          ]
+        },
+        {
+          "path": "/messages",
+          "method": "GET",
+          "summary": "Get messages in a conversation",
+          "authentication": "required",
+          "queryParameters": {
+            "userId": {
+              "type": "string",
+              "required": true
+            },
+            "userType": {
+              "type": "string",
+              "enum": [
+                "staff",
+                "participant"
+              ],
+              "required": true
+            },
+            "limit": {
+              "type": "integer",
+              "default": 50
+            },
+            "offset": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          "description": "GET /messages",
+          "parameters": []
+        },
+        {
+          "path": "/messages/{messageId}",
+          "method": "GET",
+          "summary": "Get a specific message",
+          "authentication": "required",
+          "description": "GET /messages/{messageId}",
+          "parameters": []
+        },
+        {
+          "path": "/messages/{messageId}",
+          "method": "PUT",
+          "summary": "Edit a message (sender only)",
+          "authentication": "required",
+          "description": "PUT /messages/{messageId}",
+          "parameters": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "description": "object"
+            },
+            {
+              "name": "required",
+              "type": "string",
+              "required": true,
+              "description": "content"
+            },
+            {
+              "name": "properties",
+              "type": "string",
+              "required": true,
+              "description": "[object Object]"
+            }
+          ]
+        },
+        {
+          "path": "/messages/{messageId}",
+          "method": "DELETE",
+          "summary": "Delete a message (soft delete, sender only)",
+          "authentication": "required",
+          "description": "DELETE /messages/{messageId}",
+          "parameters": []
+        },
+        {
+          "path": "/messages/{messageId}/translate",
+          "method": "POST",
+          "summary": "Translate a message to a specific language",
+          "authentication": "required",
+          "description": "POST /messages/{messageId}/translate",
+          "parameters": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "description": "object"
+            },
+            {
+              "name": "required",
+              "type": "string",
+              "required": true,
+              "description": "messageType"
+            },
+            {
+              "name": "properties",
+              "type": "string",
+              "required": true,
+              "description": "[object Object]"
+            }
+          ]
+        },
+        {
+          "path": "/messages/{messageId}/replies",
+          "method": "GET",
+          "summary": "Get thread replies for a message",
+          "authentication": "required",
+          "queryParameters": {
+            "messageType": {
+              "type": "string",
+              "enum": [
+                "direct",
+                "channel"
+              ],
+              "required": true
+            },
+            "limit": {
+              "type": "integer",
+              "default": 50
+            },
+            "offset": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          "description": "GET /messages/{messageId}/replies",
+          "parameters": []
+        },
+        {
+          "path": "/messages/{messageId}/replies",
+          "method": "POST",
+          "summary": "Reply to a message (thread)",
+          "authentication": "required",
+          "description": "POST /messages/{messageId}/replies",
+          "parameters": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "description": "object"
+            },
+            {
+              "name": "required",
+              "type": "string",
+              "required": true,
+              "description": "content,messageType"
+            },
+            {
+              "name": "properties",
+              "type": "string",
+              "required": true,
+              "description": "[object Object]"
+            }
+          ]
+        },
+        {
+          "path": "/reactions",
+          "method": "POST",
+          "summary": "Add a reaction to a message",
+          "authentication": "required",
+          "description": "POST /reactions",
+          "parameters": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "description": "object"
+            },
+            {
+              "name": "required",
+              "type": "string",
+              "required": true,
+              "description": "message_id,emoji,message_type"
+            },
+            {
+              "name": "properties",
+              "type": "string",
+              "required": true,
+              "description": "[object Object]"
+            }
+          ]
+        },
+        {
+          "path": "/reactions",
+          "method": "DELETE",
+          "summary": "Remove a reaction from a message",
+          "authentication": "required",
+          "queryParameters": {
+            "message_id": {
+              "type": "string",
+              "required": true
+            },
+            "message_type": {
+              "type": "string",
+              "enum": [
+                "direct",
+                "channel"
+              ],
+              "required": true
+            }
+          },
+          "description": "DELETE /reactions",
+          "parameters": []
+        },
+        {
+          "path": "/files/upload",
+          "method": "POST",
+          "summary": "Upload a file attachment (direct upload)",
+          "authentication": "required",
+          "contentType": "multipart/form-data",
+          "description": "POST /files/upload",
+          "parameters": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "description": "object"
+            },
+            {
+              "name": "required",
+              "type": "string",
+              "required": true,
+              "description": "file,messageType,messageId"
+            },
+            {
+              "name": "properties",
+              "type": "string",
+              "required": true,
+              "description": "[object Object]"
+            }
+          ]
+        },
+        {
+          "path": "/files/{fileId}",
+          "method": "GET",
+          "summary": "Download/stream a file",
+          "authentication": "required",
+          "description": "GET /files/{fileId}",
+          "parameters": []
+        },
+        {
+          "path": "/files/{fileId}/transcribe",
+          "method": "POST",
+          "summary": "Transcribe an audio file (voice message)",
+          "authentication": "required",
+          "description": "POST /files/{fileId}/transcribe",
+          "parameters": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "description": "object"
+            },
+            {
+              "name": "properties",
+              "type": "string",
+              "required": true,
+              "description": "[object Object]"
+            }
+          ]
+        },
+        {
+          "path": "/files/{fileId}/translate",
+          "method": "POST",
+          "summary": "Translate transcription of an audio file",
+          "authentication": "required",
+          "description": "POST /files/{fileId}/translate",
+          "parameters": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "description": "object"
+            },
+            {
+              "name": "required",
+              "type": "string",
+              "required": true,
+              "description": "targetLanguage"
+            },
+            {
+              "name": "properties",
+              "type": "string",
+              "required": true,
+              "description": "[object Object]"
+            }
+          ]
+        },
+        {
+          "path": "/resumable-uploads",
+          "method": "POST",
+          "summary": "Initialize a resumable upload session",
+          "authentication": "required",
+          "description": "POST /resumable-uploads",
+          "parameters": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "description": "object"
+            },
+            {
+              "name": "required",
+              "type": "string",
+              "required": true,
+              "description": "fileName,fileSize,fileType,messageType,messageId"
+            },
+            {
+              "name": "properties",
+              "type": "string",
+              "required": true,
+              "description": "[object Object]"
+            }
+          ]
+        },
+        {
+          "path": "/resumable-uploads/{uploadId}/chunks/{chunkIndex}",
+          "method": "POST",
+          "summary": "Upload a chunk in a resumable upload",
+          "authentication": "required",
+          "contentType": "multipart/form-data",
+          "description": "POST /resumable-uploads/{uploadId}/chunks/{chunkIndex}",
+          "parameters": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "description": "object"
+            },
+            {
+              "name": "required",
+              "type": "string",
+              "required": true,
+              "description": "chunk"
+            },
+            {
+              "name": "properties",
+              "type": "string",
+              "required": true,
+              "description": "[object Object]"
+            }
+          ]
+        },
+        {
+          "path": "/resumable-uploads/{uploadId}/complete",
+          "method": "POST",
+          "summary": "Complete a resumable upload",
+          "authentication": "required",
+          "description": "POST /resumable-uploads/{uploadId}/complete",
+          "parameters": []
+        },
+        {
+          "path": "/conversations",
+          "method": "GET",
+          "summary": "List all conversations for current user",
+          "authentication": "required",
+          "description": "GET /conversations",
+          "parameters": []
+        },
+        {
+          "path": "/presence",
+          "method": "GET",
+          "summary": "Get current user's presence",
+          "authentication": "required",
+          "description": "GET /presence",
+          "parameters": []
+        },
+        {
+          "path": "/presence",
+          "method": "PUT",
+          "summary": "Update user presence status",
+          "authentication": "required",
+          "description": "PUT /presence",
+          "parameters": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "description": "object"
+            },
+            {
+              "name": "required",
+              "type": "string",
+              "required": true,
+              "description": "status"
+            },
+            {
+              "name": "properties",
+              "type": "string",
+              "required": true,
+              "description": "[object Object]"
+            }
+          ]
+        },
+        {
+          "path": "/client-channels",
+          "method": "GET",
+          "summary": "List channels organized by client/user",
+          "authentication": "required",
+          "description": "GET /client-channels",
+          "parameters": []
+        },
+        {
+          "path": "/search",
+          "method": "GET",
+          "summary": "Search messages",
+          "authentication": "required",
+          "queryParameters": {
+            "query": {
+              "type": "string",
+              "required": true
+            },
+            "channelId": {
+              "type": "string"
+            },
+            "userId": {
+              "type": "string"
+            },
+            "startDate": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "endDate": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "limit": {
+              "type": "integer",
+              "default": 50
+            }
+          },
+          "description": "GET /search",
+          "parameters": []
+        },
+        {
+          "path": "/summarize",
+          "method": "POST",
+          "summary": "Generate AI summary of conversation",
+          "authentication": "required",
+          "description": "POST /summarize",
+          "parameters": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "description": "object"
+            },
+            {
+              "name": "required",
+              "type": "string",
+              "required": true,
+              "description": "conversationType"
+            },
+            {
+              "name": "properties",
+              "type": "string",
+              "required": true,
+              "description": "[object Object]"
+            }
+          ]
+        },
+        {
+          "path": "/preferences",
+          "method": "GET",
+          "summary": "Get user's chat preferences",
+          "authentication": "required",
+          "description": "GET /preferences",
+          "parameters": []
+        },
+        {
+          "path": "/preferences",
+          "method": "PUT",
+          "summary": "Update user's chat preferences",
+          "authentication": "required",
+          "description": "PUT /preferences",
+          "parameters": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true,
+              "description": "object"
+            },
+            {
+              "name": "properties",
+              "type": "string",
+              "required": true,
+              "description": "[object Object]"
+            }
+          ]
+        }
+      ],
+      "websocket": {
+        "path": "/api/ws/chat",
+        "authentication": {
+          "type": "JWT",
+          "location": [
+            "cookie:accessToken",
+            "cookie:p_accessToken",
+            "query:token"
+          ],
+          "required": true
+        },
+        "events": {
+          "client_to_server": [
+            {
+              "event": "ping",
+              "description": "Client heartbeat",
+              "payload": {}
+            },
+            {
+              "event": "typing:start",
+              "description": "User started typing",
+              "payload": {
+                "recipientId": "string",
+                "channelId": "string"
+              }
+            },
+            {
+              "event": "typing:stop",
+              "description": "User stopped typing",
+              "payload": {
+                "recipientId": "string",
+                "channelId": "string"
+              }
+            }
+          ],
+          "server_to_client": [
+            {
+              "event": "connection",
+              "description": "Connection established",
+              "payload": {
+                "status": "string",
+                "userId": "string",
+                "userType": "string"
+              }
+            },
+            {
+              "event": "pong",
+              "description": "Server heartbeat response",
+              "payload": {}
+            },
+            {
+              "event": "message:new",
+              "description": "New message received",
+              "payload": {
+                "$ref": "#/definitions/Message"
+              }
+            },
+            {
+              "event": "message:edit",
+              "description": "Message edited",
+              "payload": {
+                "$ref": "#/definitions/Message"
+              }
+            },
+            {
+              "event": "message:delete",
+              "description": "Message deleted",
+              "payload": {
+                "messageId": "string"
+              }
+            },
+            {
+              "event": "message:reaction",
+              "description": "Reaction added/removed",
+              "payload": {
+                "$ref": "#/definitions/Reaction"
+              }
+            },
+            {
+              "event": "presence:change",
+              "description": "User presence changed",
+              "payload": {
+                "userId": "string",
+                "userType": "string",
+                "status": "string",
+                "timestamp": "string"
+              }
+            },
+            {
+              "event": "typing:start",
+              "description": "User started typing",
+              "payload": {
+                "senderId": "string",
+                "senderType": "string",
+                "recipientId": "string"
+              }
+            },
+            {
+              "event": "typing:stop",
+              "description": "User stopped typing",
+              "payload": {
+                "senderId": "string",
+                "senderType": "string",
+                "recipientId": "string"
+              }
+            }
+          ]
+        }
+      },
+      "definitions": {
+        "Message": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "sender_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "sender_type": {
+              "type": "string",
+              "enum": [
+                "staff",
+                "participant"
+              ]
+            },
+            "sender_name": {
+              "type": "string"
+            },
+            "sender_email": {
+              "type": "string"
+            },
+            "recipient_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "recipient_type": {
+              "type": "string",
+              "enum": [
+                "staff",
+                "participant"
+              ]
+            },
+            "channel_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "content": {
+              "type": "string"
+            },
+            "content_en": {
+              "type": "string"
+            },
+            "content_ar": {
+              "type": "string"
+            },
+            "content_ru": {
+              "type": "string"
+            },
+            "content_zh": {
+              "type": "string"
+            },
+            "translation_status": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "translating",
+                "completed",
+                "failed",
+                "partial"
+              ]
+            },
+            "is_read": {
+              "type": "boolean"
+            },
+            "is_edited": {
+              "type": "boolean"
+            },
+            "is_deleted": {
+              "type": "boolean"
+            },
+            "is_system_message": {
+              "type": "boolean"
+            },
+            "is_thread_reply": {
+              "type": "boolean"
+            },
+            "parent_message_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "attachments": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/Attachment"
+              }
+            },
+            "reactions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ReactionSummary"
+              }
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updated_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "edited_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "read_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "Attachment": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "file_name": {
+              "type": "string"
+            },
+            "file_size": {
+              "type": "integer"
+            },
+            "file_type": {
+              "type": "string"
+            },
+            "file_path": {
+              "type": "string"
+            },
+            "transcription": {
+              "type": "string"
+            },
+            "transcription_status": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "processing",
+                "completed",
+                "failed"
+              ]
+            },
+            "transcription_language": {
+              "type": "string"
+            },
+            "transcription_translated_en": {
+              "type": "string"
+            },
+            "transcription_translated_ar": {
+              "type": "string"
+            },
+            "transcription_translated_ru": {
+              "type": "string"
+            },
+            "transcription_translated_zh": {
+              "type": "string"
+            },
+            "translation_status": {
+              "type": "string"
+            },
+            "audio_duration": {
+              "type": "integer"
+            },
+            "uploaded_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "Reaction": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "message_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "user_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "user_type": {
+              "type": "string",
+              "enum": [
+                "staff",
+                "participant"
+              ]
+            },
+            "user_name": {
+              "type": "string"
+            },
+            "emoji": {
+              "type": "string"
+            },
+            "message_type": {
+              "type": "string",
+              "enum": [
+                "direct",
+                "channel"
+              ]
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "ReactionSummary": {
+          "type": "object",
+          "properties": {
+            "emoji": {
+              "type": "string"
+            },
+            "count": {
+              "type": "integer"
+            },
+            "users": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "user_id": {
+                    "type": "string"
+                  },
+                  "user_type": {
+                    "type": "string"
+                  },
+                  "user_name": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "userReacted": {
+              "type": "boolean"
+            }
+          }
+        },
+        "Conversation": {
+          "type": "object",
+          "properties": {
+            "user_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "user_type": {
+              "type": "string",
+              "enum": [
+                "staff",
+                "participant"
+              ]
+            },
+            "user_name": {
+              "type": "string"
+            },
+            "user_email": {
+              "type": "string"
+            },
+            "last_message": {
+              "type": "string"
+            },
+            "last_message_time": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "unread_count": {
+              "type": "integer"
+            },
+            "presence_status": {
+              "type": "string",
+              "enum": [
+                "online",
+                "offline",
+                "away"
+              ]
+            },
+            "last_seen": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "Presence": {
+          "type": "object",
+          "properties": {
+            "user_id": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "user_type": {
+              "type": "string",
+              "enum": [
+                "staff",
+                "participant"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "online",
+                "offline",
+                "away"
+              ]
+            },
+            "last_seen_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "updated_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "ClientFolder": {
+          "type": "object",
+          "properties": {
+            "clientId": {
+              "type": "string"
+            },
+            "clientName": {
+              "type": "string"
+            },
+            "isActive": {
+              "type": "boolean"
+            },
+            "channels": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "channel_type": {
+                    "type": "string"
+                  },
+                  "channel_category": {
+                    "type": "string"
+                  },
+                  "member_count": {
+                    "type": "integer"
+                  },
+                  "message_count": {
+                    "type": "integer"
+                  },
+                  "unread_count": {
+                    "type": "integer"
+                  },
+                  "is_member": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ChatPreferences": {
+          "type": "object",
+          "properties": {
+            "chat_language_preference": {
+              "type": "string",
+              "enum": [
+                "original",
+                "en",
+                "ar",
+                "ru",
+                "zh"
+              ]
+            },
+            "duplicate_detection_mode": {
+              "type": "string",
+              "enum": [
+                "strict",
+                "moderate",
+                "off"
+              ]
+            }
+          }
+        },
+        "Pagination": {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer"
+            },
+            "offset": {
+              "type": "integer"
+            },
+            "total": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      "errorCodes": {
+        "400": "Bad Request - Invalid input",
+        "401": "Unauthorized - Authentication required",
+        "403": "Forbidden - Insufficient permissions",
+        "404": "Not Found - Resource not found",
+        "413": "Payload Too Large - File size exceeds limit",
+        "429": "Too Many Requests - Rate limit exceeded",
+        "500": "Internal Server Error"
+      },
+      "featureId": "chat-messaging-service",
+      "name": "Chat Messaging Service API",
+      "basePath": "/api/chat-messaging"
+    }
+  }
+}

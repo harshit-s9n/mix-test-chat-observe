@@ -1,0 +1,19 @@
+{
+  "featureId": "uptime-monitoring-service",
+  "name": "Uptime_Monitoring_Service",
+  "version": "1.0.0",
+  "description": "Data models for Uptime_Monitoring_Service",
+  "schemas": {
+    "MonitorViewSet": {
+      "type": "object",
+      "properties": {
+        "try": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "try"
+      ]
+    }
+  }
+}

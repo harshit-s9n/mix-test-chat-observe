@@ -1,0 +1,383 @@
+{
+  "featureId": "authentication-authorization",
+  "name": "Authentication & Authorization Service",
+  "version": "0.1.0",
+  "description": "Database schema for users, roles, permissions, and sessions",
+  "tables": [
+    {
+      "name": "users",
+      "description": "User accounts with authentication credentials",
+      "columns": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "nullable": false,
+          "primary": true
+        },
+        {
+          "name": "email_id",
+          "type": "VARCHAR(255)",
+          "unique": true,
+          "nullable": false
+        },
+        {
+          "name": "password",
+          "type": "VARCHAR(255)",
+          "nullable": false,
+          "description": "Bcrypt hashed password"
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(255)",
+          "nullable": true
+        },
+        {
+          "name": "first_name",
+          "type": "VARCHAR(255)",
+          "nullable": true
+        },
+        {
+          "name": "last_name",
+          "type": "VARCHAR(255)",
+          "nullable": true
+        },
+        {
+          "name": "role_id",
+          "type": "INTEGER",
+          "foreignKey": "roles.id",
+          "nullable": false
+        },
+        {
+          "name": "is_archived",
+          "type": "BOOLEAN",
+          "default": false,
+          "nullable": false
+        },
+        {
+          "name": "reset_token",
+          "type": "VARCHAR(255)",
+          "nullable": true
+        },
+        {
+          "name": "reset_token_expires_at",
+          "type": "TIMESTAMP",
+          "nullable": true
+        },
+        {
+          "name": "last_login",
+          "type": "TIMESTAMP",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_users_email",
+          "columns": [
+            "email_id"
+          ]
+        },
+        {
+          "name": "idx_users_role",
+          "columns": [
+            "role_id"
+          ]
+        },
+        {
+          "name": "idx_users_reset_token",
+          "columns": [
+            "reset_token"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "roles",
+      "description": "User roles for RBAC",
+      "columns": [
+        {
+          "name": "id",
+          "type": "SERIAL",
+          "nullable": false,
+          "primary": true
+        },
+        {
+          "name": "role",
+          "type": "VARCHAR(100)",
+          "unique": true,
+          "nullable": false
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "is_system_role",
+          "type": "BOOLEAN",
+          "default": false,
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "name": "permissions",
+      "description": "Available permissions (resource-action pairs)",
+      "columns": [
+        {
+          "name": "id",
+          "type": "SERIAL",
+          "nullable": false,
+          "primary": true
+        },
+        {
+          "name": "resource",
+          "type": "VARCHAR(100)",
+          "nullable": false
+        },
+        {
+          "name": "action",
+          "type": "VARCHAR(100)",
+          "nullable": false
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_permissions_resource_action",
+          "columns": [
+            "resource",
+            "action"
+          ],
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "role_permissions",
+      "description": "Permission grants for roles",
+      "columns": [
+        {
+          "name": "role_id",
+          "type": "INTEGER",
+          "foreignKey": "roles.id",
+          "nullable": false
+        },
+        {
+          "name": "permission_id",
+          "type": "INTEGER",
+          "foreignKey": "permissions.id",
+          "nullable": false
+        },
+        {
+          "name": "granted",
+          "type": "BOOLEAN",
+          "default": true,
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        }
+      ],
+      "primaryKey": [
+        "role_id",
+        "permission_id"
+      ]
+    },
+    {
+      "name": "user_permissions",
+      "description": "User-specific permission overrides",
+      "columns": [
+        {
+          "name": "id",
+          "type": "SERIAL",
+          "nullable": false,
+          "primary": true
+        },
+        {
+          "name": "user_id",
+          "type": "UUID",
+          "foreignKey": "users.id",
+          "nullable": false
+        },
+        {
+          "name": "permission_id",
+          "type": "INTEGER",
+          "foreignKey": "permissions.id",
+          "nullable": false
+        },
+        {
+          "name": "granted",
+          "type": "BOOLEAN",
+          "default": true,
+          "nullable": false
+        },
+        {
+          "name": "granted_by",
+          "type": "UUID",
+          "foreignKey": "users.id",
+          "nullable": true
+        },
+        {
+          "name": "notes",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_user_permissions_user",
+          "columns": [
+            "user_id"
+          ]
+        },
+        {
+          "name": "idx_user_permissions_unique",
+          "columns": [
+            "user_id",
+            "permission_id"
+          ],
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "session_timeout_settings",
+      "description": "Session timeout configuration per user type",
+      "columns": [
+        {
+          "name": "id",
+          "type": "SERIAL",
+          "nullable": false,
+          "primary": true
+        },
+        {
+          "name": "user_type",
+          "type": "VARCHAR(50)",
+          "nullable": false,
+          "unique": true
+        },
+        {
+          "name": "idle_timeout_minutes",
+          "type": "INTEGER",
+          "default": 30,
+          "nullable": false
+        },
+        {
+          "name": "absolute_timeout_minutes",
+          "type": "INTEGER",
+          "default": 480,
+          "nullable": false
+        },
+        {
+          "name": "warning_before_minutes",
+          "type": "INTEGER",
+          "default": 5,
+          "nullable": false
+        },
+        {
+          "name": "is_enabled",
+          "type": "BOOLEAN",
+          "default": true,
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        }
+      ]
+    }
+  ],
+  "redis": {
+    "description": "Redis stores session data for active sessions",
+    "keys": [
+      {
+        "pattern": "session:{userId}:{sessionId}",
+        "type": "string",
+        "ttl": "idle_timeout_minutes * 60",
+        "value": {
+          "userId": "uuid",
+          "userType": "string",
+          "roleId": "number",
+          "loginTime": "timestamp",
+          "lastActivity": "timestamp",
+          "idleTimeoutMinutes": "number",
+          "absoluteTimeoutMinutes": "number",
+          "ipAddress": "string",
+          "userAgent": "string"
+        }
+      },
+      {
+        "pattern": "user:{userId}:sessions",
+        "type": "set",
+        "description": "Set of active session IDs for a user",
+        "members": [
+          "sessionId1",
+          "sessionId2"
+        ]
+      }
+    ]
+  }
+}

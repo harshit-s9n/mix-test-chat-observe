@@ -1,0 +1,351 @@
+{
+  "featureId": "activity-logging",
+  "name": "Activity Logging & Audit Service Database Schema Contract",
+  "version": "1.0.0",
+  "description": "Database schema and models for activity logging and audit trail",
+  "database": {
+    "type": "PostgreSQL",
+    "minVersion": "14.0",
+    "requiredExtensions": [
+      "uuid-ossp",
+      "pg_trgm"
+    ],
+    "requiredFeatures": [
+      "JSONB support",
+      "GIN indexes for JSONB",
+      "Partial indexes",
+      "Descending indexes"
+    ]
+  },
+  "tables": [
+    {
+      "name": "activity_logs",
+      "description": "Main activity log table - immutable audit trail",
+      "primaryKey": "id",
+      "columns": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "description": "Unique identifier for the activity log"
+        },
+        {
+          "name": "actor_id",
+          "type": "UUID",
+          "nullable": true,
+          "description": "ID of internal user performing the activity"
+        },
+        {
+          "name": "external_actor_id",
+          "type": "UUID",
+          "nullable": true,
+          "description": "ID of external user/client performing the activity"
+        },
+        {
+          "name": "actor_type",
+          "type": "VARCHAR(20)",
+          "nullable": false,
+          "default": "internal",
+          "check": "actor_type IN ('internal', 'external')",
+          "description": "Type of actor: internal (staff/admin) or external (client/public)"
+        },
+        {
+          "name": "context_id",
+          "type": "UUID",
+          "nullable": true,
+          "description": "Project/case/workspace context for the activity"
+        },
+        {
+          "name": "activity_type",
+          "type": "VARCHAR(100)",
+          "nullable": false,
+          "description": "Type of activity (e.g., LOGIN, DOCUMENT_VIEWED, TASK_CREATED)"
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Human-readable description of the activity"
+        },
+        {
+          "name": "metadata",
+          "type": "JSONB",
+          "nullable": true,
+          "description": "Flexible additional data about the activity"
+        },
+        {
+          "name": "ip_address",
+          "type": "VARCHAR(45)",
+          "nullable": true,
+          "description": "IP address where activity originated (IPv4 or IPv6)"
+        },
+        {
+          "name": "user_agent",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "User agent string from the request"
+        },
+        {
+          "name": "location_city",
+          "type": "VARCHAR(100)",
+          "nullable": true,
+          "description": "City derived from IP geolocation"
+        },
+        {
+          "name": "location_country",
+          "type": "VARCHAR(100)",
+          "nullable": true,
+          "description": "Country derived from IP geolocation"
+        },
+        {
+          "name": "location_country_code",
+          "type": "VARCHAR(2)",
+          "nullable": true,
+          "description": "ISO 3166-1 alpha-2 country code"
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": false,
+          "default": "now()",
+          "description": "Timestamp when activity was logged"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_activity_logs_activity_type",
+          "columns": [
+            "activity_type"
+          ],
+          "type": "btree",
+          "description": "Fast filtering by activity type"
+        },
+        {
+          "name": "idx_activity_logs_created_at_desc",
+          "columns": [
+            "created_at DESC"
+          ],
+          "type": "btree",
+          "description": "Efficient time-based queries"
+        },
+        {
+          "name": "idx_activity_logs_actor_created",
+          "columns": [
+            "actor_id",
+            "created_at DESC"
+          ],
+          "type": "btree",
+          "description": "User activity timeline queries"
+        },
+        {
+          "name": "idx_activity_logs_external_actor_created",
+          "columns": [
+            "external_actor_id",
+            "created_at DESC"
+          ],
+          "type": "btree",
+          "description": "External user activity timeline queries"
+        },
+        {
+          "name": "idx_activity_logs_context_created",
+          "columns": [
+            "context_id",
+            "created_at DESC"
+          ],
+          "type": "btree",
+          "description": "Project/context activity timeline queries"
+        },
+        {
+          "name": "idx_activity_logs_actor_type",
+          "columns": [
+            "actor_type"
+          ],
+          "type": "btree",
+          "description": "Filter by actor type"
+        },
+        {
+          "name": "idx_activity_logs_metadata_gin",
+          "columns": [
+            "metadata"
+          ],
+          "type": "gin",
+          "description": "Fast JSONB queries on metadata"
+        },
+        {
+          "name": "idx_activity_logs_ip_address",
+          "columns": [
+            "ip_address"
+          ],
+          "type": "btree",
+          "description": "IP-based queries and analysis"
+        },
+        {
+          "name": "idx_activity_logs_location_country",
+          "columns": [
+            "location_country"
+          ],
+          "type": "btree",
+          "description": "Geographic analytics"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "chk_activity_logs_actor",
+          "type": "check",
+          "definition": "(actor_id IS NOT NULL) OR (external_actor_id IS NOT NULL) OR (activity_type LIKE 'SYSTEM_%')",
+          "description": "At least one actor ID must be present unless it's a system activity"
+        }
+      ],
+      "immutable": true,
+      "retention": {
+        "enabled": true,
+        "defaultDays": 2555,
+        "description": "7 years retention for compliance (can be configured per activity type)"
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "vw_activity_logs_enriched",
+      "description": "Enriched view with actor information joined",
+      "definition": "SELECT al.*, COALESCE(u.name, u.email) as actor_name FROM activity_logs al LEFT JOIN users u ON al.actor_id = u.id",
+      "purpose": "Simplified queries with actor details"
+    },
+    {
+      "name": "vw_activity_statistics",
+      "description": "Pre-aggregated statistics for dashboard",
+      "definition": "SELECT activity_type, actor_type, DATE(created_at) as date, COUNT(*) as count FROM activity_logs GROUP BY activity_type, actor_type, DATE(created_at)",
+      "purpose": "Performance optimization for analytics"
+    }
+  ],
+  "functions": [
+    {
+      "name": "get_actor_activity_count",
+      "parameters": [
+        {
+          "name": "p_actor_id",
+          "type": "UUID"
+        },
+        {
+          "name": "p_time_window",
+          "type": "INTERVAL",
+          "default": "'1 hour'"
+        }
+      ],
+      "returns": "INTEGER",
+      "description": "Count activities for an actor within a time window",
+      "purpose": "Rate limiting and anomaly detection"
+    },
+    {
+      "name": "detect_suspicious_activity",
+      "parameters": [
+        {
+          "name": "p_actor_id",
+          "type": "UUID"
+        },
+        {
+          "name": "p_threshold",
+          "type": "INTEGER",
+          "default": "100"
+        }
+      ],
+      "returns": "BOOLEAN",
+      "description": "Detect if an actor has exceeded activity thresholds",
+      "purpose": "Security monitoring"
+    }
+  ],
+  "triggers": [],
+  "dataTypes": {
+    "activity_type": {
+      "base": "VARCHAR(100)",
+      "format": "UPPERCASE_SNAKE_CASE",
+      "examples": [
+        "LOGIN",
+        "LOGOUT",
+        "DOCUMENT_VIEWED",
+        "DOCUMENT_UPLOADED",
+        "DOCUMENT_DOWNLOADED",
+        "DOCUMENT_DELETED",
+        "TASK_CREATED",
+        "TASK_UPDATED",
+        "TASK_COMPLETED",
+        "SIGNATURE_REQUESTED",
+        "SIGNATURE_SIGNED",
+        "APPOINTMENT_CREATED",
+        "APPOINTMENT_CANCELLED",
+        "EMAIL_SENT",
+        "EMAIL_RECEIVED",
+        "PAYMENT_PROCESSED",
+        "SYSTEM_EVENT"
+      ]
+    },
+    "actor_type": {
+      "base": "VARCHAR(20)",
+      "enum": [
+        "internal",
+        "external"
+      ],
+      "description": "internal: staff/admin users, external: clients/public users"
+    }
+  },
+  "migrations": {
+    "enabled": true,
+    "tool": "Prisma",
+    "directory": "./prisma/migrations",
+    "namingConvention": "timestamp_description"
+  },
+  "performance": {
+    "partitioning": {
+      "enabled": false,
+      "strategy": "time-based",
+      "interval": "monthly",
+      "description": "Optional: partition by month for very high volume"
+    },
+    "archiving": {
+      "enabled": true,
+      "strategy": "move to cold storage after retention period",
+      "destination": "activity_logs_archive table or object storage"
+    }
+  },
+  "security": {
+    "encryption": {
+      "atRest": true,
+      "columns": [
+        "ip_address",
+        "user_agent"
+      ],
+      "description": "PII fields should be encrypted"
+    },
+    "access": {
+      "selectPermission": "audit_read_role",
+      "insertPermission": "audit_write_role",
+      "updatePermission": "NONE (immutable)",
+      "deletePermission": "audit_admin_role (retention policy only)"
+    },
+    "pii": {
+      "fields": [
+        "ip_address",
+        "user_agent",
+        "location_city",
+        "location_country"
+      ],
+      "gdpr": "Support right to erasure by pseudonymization",
+      "retention": "Configurable per jurisdiction"
+    }
+  },
+  "monitoring": {
+    "alerts": [
+      {
+        "condition": "Sudden spike in failed login attempts",
+        "threshold": "100 per minute",
+        "action": "Trigger security alert"
+      },
+      {
+        "condition": "High-risk activity detected",
+        "threshold": "Any occurrence",
+        "action": "Immediate notification"
+      }
+    ]
+  }
+}

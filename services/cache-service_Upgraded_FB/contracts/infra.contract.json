@@ -1,0 +1,25 @@
+{
+  "featureId": "cache-service",
+  "name": "Cache_Service",
+  "version": "1.0.0",
+  "description": "Infrastructure requirements for Cache_Service",
+  "infrastructure": {
+    "compute": {
+      "cpu": "0.5",
+      "memory": "512Mi",
+      "replicas": 1
+    },
+    "databases": [
+      {
+        "type": "PostgreSQL"
+      },
+      {
+        "type": "Redis"
+      }
+    ],
+    "networking": {
+      "port": 3000,
+      "protocol": "HTTP"
+    }
+  }
+}

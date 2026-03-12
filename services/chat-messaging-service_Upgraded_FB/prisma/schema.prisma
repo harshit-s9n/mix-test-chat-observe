@@ -1,0 +1,193 @@
+// Prisma schema for Chat & Messaging Service
+// Based on schema.contract.json
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// One-on-one messages between users
+model DirectMessage {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  senderId          String   @map("sender_id") @db.Uuid
+  senderType        String   @map("sender_type") @db.VarChar(50)
+  recipientId       String   @map("recipient_id") @db.Uuid
+  recipientType     String   @map("recipient_type") @db.VarChar(50)
+  content           String   @db.Text
+  contentEn         String?  @map("content_en") @db.Text
+  contentAr         String?  @map("content_ar") @db.Text
+  contentRu         String?  @map("content_ru") @db.Text
+  contentZh         String?  @map("content_zh") @db.Text
+  translationStatus String?  @default("pending") @map("translation_status") @db.VarChar(50)
+  isRead            Boolean  @default(false) @map("is_read")
+  isEdited          Boolean  @default(false) @map("is_edited")
+  isDeleted         Boolean  @default(false) @map("is_deleted")
+  isThreadReply     Boolean  @default(false) @map("is_thread_reply")
+  parentMessageId   String?  @map("parent_message_id") @db.Uuid
+  readAt            DateTime? @map("read_at") @db.Timestamptz(6)
+  editedAt          DateTime? @map("edited_at") @db.Timestamptz(6)
+  deletedAt         DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  parent            DirectMessage?  @relation("Replies", fields: [parentMessageId], references: [id])
+  replies           DirectMessage[] @relation("Replies")
+
+  @@index([senderId, senderType], map: "idx_direct_messages_sender")
+  @@index([recipientId, recipientType], map: "idx_direct_messages_recipient")
+  @@index([createdAt], map: "idx_direct_messages_created_at")
+  @@index([parentMessageId], map: "idx_direct_messages_parent")
+  @@map("direct_messages")
+}
+
+/// Chat channels (group conversations)
+model Channel {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name            String   @db.VarChar(200)
+  description     String?  @db.Text
+  channelType     String   @map("channel_type") @db.VarChar(50)
+  channelCategory String?  @map("channel_category") @db.VarChar(50)
+  linkedUserId    String?  @map("linked_user_id") @db.Uuid
+  linkedProjectId String?  @map("linked_project_id") @db.Uuid
+  createdBy       String   @map("created_by") @db.Uuid
+  createdByType   String   @map("created_by_type") @db.VarChar(50)
+  isActive        Boolean  @default(true) @map("is_active")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  messages        ChannelMessage[]
+  members         ChannelMember[]
+
+  @@unique([linkedUserId, channelCategory], map: "unique_general_chat_per_user")
+  @@unique([linkedProjectId, channelCategory], map: "unique_project_channel")
+  @@index([channelCategory], map: "idx_channels_category")
+  @@index([linkedUserId], map: "idx_channels_linked_user")
+  @@index([linkedProjectId], map: "idx_channels_linked_project")
+  @@map("channels")
+}
+
+/// Messages within channels
+model ChannelMessage {
+  id                String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  channelId         String   @map("channel_id") @db.Uuid
+  senderId          String   @map("sender_id") @db.Uuid
+  senderType        String   @map("sender_type") @db.VarChar(50)
+  content           String   @db.Text
+  contentEn         String?  @map("content_en") @db.Text
+  contentAr         String?  @map("content_ar") @db.Text
+  contentRu         String?  @map("content_ru") @db.Text
+  contentZh         String?  @map("content_zh") @db.Text
+  translationStatus String?  @default("pending") @map("translation_status") @db.VarChar(50)
+  isSystemMessage   Boolean  @default(false) @map("is_system_message")
+  isEdited          Boolean  @default(false) @map("is_edited")
+  isDeleted         Boolean  @default(false) @map("is_deleted")
+  isThreadReply     Boolean  @default(false) @map("is_thread_reply")
+  parentMessageId   String?  @map("parent_message_id") @db.Uuid
+  editedAt          DateTime? @map("edited_at") @db.Timestamptz(6)
+  deletedAt         DateTime? @map("deleted_at") @db.Timestamptz(6)
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  channel           Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  parent            ChannelMessage?  @relation("Replies", fields: [parentMessageId], references: [id])
+  replies           ChannelMessage[] @relation("Replies")
+
+  @@index([channelId, createdAt], map: "idx_channel_messages_channel")
+  @@index([senderId, senderType], map: "idx_channel_messages_sender")
+  @@index([parentMessageId], map: "idx_channel_messages_parent")
+  @@map("channel_messages")
+}
+
+/// Channel membership with roles
+model ChannelMember {
+  channelId  String   @map("channel_id") @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  userType   String   @map("user_type") @db.VarChar(50)
+  role       String   @db.VarChar(50)
+  joinedAt   DateTime @default(now()) @map("joined_at") @db.Timestamptz(6)
+  lastReadAt DateTime? @map("last_read_at") @db.Timestamptz(6)
+
+  channel    Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@id([channelId, userId, userType])
+  @@index([userId, userType], map: "idx_channel_members_user")
+  @@map("channel_members")
+}
+
+/// File attachments for messages with voice transcription
+model MessageAttachment {
+  id                        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  directMessageId           String?  @map("direct_message_id") @db.Uuid
+  channelMessageId          String?  @map("channel_message_id") @db.Uuid
+  fileName                  String   @map("file_name") @db.VarChar(500)
+  filePath                  String   @map("file_path") @db.VarChar(1000)
+  fileSize                  BigInt   @map("file_size")
+  fileType                  String   @map("file_type") @db.VarChar(100)
+  fileHash                  String?  @map("file_hash") @db.VarChar(64)
+  transcription             String?  @db.Text
+  transcriptionStatus       String?  @map("transcription_status") @db.VarChar(50)
+  transcriptionLanguage     String?  @map("transcription_language") @db.VarChar(10)
+  transcriptionTranslatedEn String?  @map("transcription_translated_en") @db.Text
+  transcriptionTranslatedAr String?  @map("transcription_translated_ar") @db.Text
+  transcriptionTranslatedRu String?  @map("transcription_translated_ru") @db.Text
+  transcriptionTranslatedZh String?  @map("transcription_translated_zh") @db.Text
+  translationStatus         String?  @map("translation_status") @db.VarChar(50)
+  audioDuration             Int?     @map("audio_duration")
+  uploadedBy                String   @map("uploaded_by") @db.Uuid
+  uploadedByType            String   @map("uploaded_by_type") @db.VarChar(50)
+  isDeleted                 Boolean  @default(false) @map("is_deleted")
+  transcribedAt             DateTime? @map("transcribed_at") @db.Timestamptz(6)
+  uploadedAt                DateTime @default(now()) @map("uploaded_at") @db.Timestamptz(6)
+
+  @@index([directMessageId], map: "idx_message_attachments_direct")
+  @@index([channelMessageId], map: "idx_message_attachments_channel")
+  @@index([uploadedBy, uploadedByType], map: "idx_message_attachments_uploaded_by")
+  @@map("message_attachments")
+}
+
+/// Emoji reactions on messages
+model MessageReaction {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  messageId   String   @map("message_id") @db.Uuid
+  messageType String   @map("message_type") @db.VarChar(50)
+  userId      String   @map("user_id") @db.Uuid
+  userType    String   @map("user_type") @db.VarChar(50)
+  emoji       String   @db.VarChar(10)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([messageId, messageType, userId, userType, emoji], map: "unique_reaction_per_user")
+  @@index([messageId, messageType], map: "idx_message_reactions_message")
+  @@index([userId, userType], map: "idx_message_reactions_user")
+  @@map("message_reactions")
+}
+
+/// User presence tracking (online/offline/away)
+model UserPresence {
+  userId     String   @map("user_id") @db.Uuid
+  userType   String   @map("user_type") @db.VarChar(50)
+  status     String   @db.VarChar(50)
+  lastSeenAt DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@id([userId, userType])
+  @@index([status], map: "idx_user_presence_status")
+  @@map("user_presence")
+}
+
+/// User chat preferences
+model ChatPreference {
+  userId                   String   @map("user_id") @db.Uuid
+  userType                 String   @map("user_type") @db.VarChar(50)
+  chatLanguagePreference   String   @default("original") @map("chat_language_preference") @db.VarChar(10)
+  duplicateDetectionMode   String   @default("moderate") @map("duplicate_detection_mode") @db.VarChar(50)
+  createdAt                DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@id([userId, userType])
+  @@map("chat_preferences")
+}

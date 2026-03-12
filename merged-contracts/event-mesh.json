@@ -1,0 +1,446 @@
+{
+  "connections": [
+    {
+      "event": "cache.migrated",
+      "publishers": [
+        "Cache Service"
+      ],
+      "publisher": "Cache Service",
+      "subscribers": [
+        "Cache Service"
+      ]
+    },
+    {
+      "event": "cache.migrating",
+      "publishers": [
+        "Cache Service"
+      ],
+      "publisher": "Cache Service",
+      "subscribers": [
+        "Cache Service"
+      ]
+    },
+    {
+      "event": "cache.reverted",
+      "publishers": [
+        "Cache Service"
+      ],
+      "publisher": "Cache Service",
+      "subscribers": [
+        "Cache Service"
+      ]
+    },
+    {
+      "event": "cache.reverting",
+      "publishers": [
+        "Cache Service"
+      ],
+      "publisher": "Cache Service",
+      "subscribers": [
+        "Cache Service"
+      ]
+    }
+  ],
+  "unresolved_subscriptions": [
+    {
+      "event": "auth.user_logged_in",
+      "subscribers": [
+        "Chat Messaging Service"
+      ],
+      "reason": "no publisher found in assembled services"
+    },
+    {
+      "event": "auth.user_logged_out",
+      "subscribers": [
+        "Chat Messaging Service"
+      ],
+      "reason": "no publisher found in assembled services"
+    },
+    {
+      "event": "cache.add",
+      "subscribers": [
+        "Cache Service"
+      ],
+      "reason": "no publisher found in assembled services"
+    },
+    {
+      "event": "cache.unlink",
+      "subscribers": [
+        "Cache Service"
+      ],
+      "reason": "no publisher found in assembled services"
+    },
+    {
+      "event": "notification.email_sent",
+      "subscribers": [
+        "Chat Messaging Service"
+      ],
+      "reason": "no publisher found in assembled services"
+    },
+    {
+      "event": "project.created",
+      "subscribers": [
+        "Chat Messaging Service"
+      ],
+      "reason": "no publisher found in assembled services"
+    },
+    {
+      "event": "project.staff_assigned",
+      "subscribers": [
+        "Chat Messaging Service"
+      ],
+      "reason": "no publisher found in assembled services"
+    },
+    {
+      "event": "user.created",
+      "subscribers": [
+        "Chat Messaging Service"
+      ],
+      "reason": "no publisher found in assembled services"
+    },
+    {
+      "event": "user.deactivated",
+      "subscribers": [
+        "Authentication Authorization"
+      ],
+      "reason": "no publisher found in assembled services"
+    },
+    {
+      "event": "workspace.role_changed",
+      "subscribers": [
+        "Authentication Authorization"
+      ],
+      "reason": "no publisher found in assembled services"
+    },
+    {
+      "event": "workspace.user_removed",
+      "subscribers": [
+        "Authentication Authorization"
+      ],
+      "reason": "no publisher found in assembled services"
+    }
+  ],
+  "unresolved_publications": [
+    {
+      "event": "cache.revert_skipped",
+      "publishers": [
+        "Cache Service"
+      ],
+      "publisher": "Cache Service",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "chat.channel_created",
+      "publishers": [
+        "Chat Messaging Service"
+      ],
+      "publisher": "Chat Messaging Service",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "chat.conversation_summarized",
+      "publishers": [
+        "Chat Messaging Service"
+      ],
+      "publisher": "Chat Messaging Service",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "chat.file_uploaded",
+      "publishers": [
+        "Chat Messaging Service"
+      ],
+      "publisher": "Chat Messaging Service",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "chat.message_deleted",
+      "publishers": [
+        "Chat Messaging Service"
+      ],
+      "publisher": "Chat Messaging Service",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "chat.message_edited",
+      "publishers": [
+        "Chat Messaging Service"
+      ],
+      "publisher": "Chat Messaging Service",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "chat.message_sent",
+      "publishers": [
+        "Chat Messaging Service"
+      ],
+      "publisher": "Chat Messaging Service",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "chat.presence_updated",
+      "publishers": [
+        "Chat Messaging Service"
+      ],
+      "publisher": "Chat Messaging Service",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "chat.user_joined_channel",
+      "publishers": [
+        "Chat Messaging Service"
+      ],
+      "publisher": "Chat Messaging Service",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "chat.user_left_channel",
+      "publishers": [
+        "Chat Messaging Service"
+      ],
+      "publisher": "Chat Messaging Service",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "chat.voice_message_transcribed",
+      "publishers": [
+        "Chat Messaging Service"
+      ],
+      "publisher": "Chat Messaging Service",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "perform_checks",
+      "publishers": [
+        "Uptime Monitoring Service"
+      ],
+      "publisher": "Uptime Monitoring Service",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "permission.checked",
+      "publishers": [
+        "Authentication Authorization"
+      ],
+      "publisher": "Authentication Authorization",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "permission.granted",
+      "publishers": [
+        "Authentication Authorization"
+      ],
+      "publisher": "Authentication Authorization",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "permission.revoked",
+      "publishers": [
+        "Authentication Authorization"
+      ],
+      "publisher": "Authentication Authorization",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "send_monitor_notification",
+      "publishers": [
+        "Uptime Monitoring Service"
+      ],
+      "publisher": "Uptime Monitoring Service",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "session.created",
+      "publishers": [
+        "Authentication Authorization"
+      ],
+      "publisher": "Authentication Authorization",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "session.destroyed",
+      "publishers": [
+        "Authentication Authorization"
+      ],
+      "publisher": "Authentication Authorization",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "user.login_failed",
+      "publishers": [
+        "Authentication Authorization"
+      ],
+      "publisher": "Authentication Authorization",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "user.login_success",
+      "publishers": [
+        "Authentication Authorization"
+      ],
+      "publisher": "Authentication Authorization",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "user.logout",
+      "publishers": [
+        "Authentication Authorization"
+      ],
+      "publisher": "Authentication Authorization",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "user.magic_link_generated",
+      "publishers": [
+        "Authentication Authorization"
+      ],
+      "publisher": "Authentication Authorization",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "user.magic_link_used",
+      "publishers": [
+        "Authentication Authorization"
+      ],
+      "publisher": "Authentication Authorization",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "user.oauth_connected",
+      "publishers": [
+        "Authentication Authorization"
+      ],
+      "publisher": "Authentication Authorization",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "user.oauth_disconnected",
+      "publishers": [
+        "Authentication Authorization"
+      ],
+      "publisher": "Authentication Authorization",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "user.password_changed",
+      "publishers": [
+        "Authentication Authorization"
+      ],
+      "publisher": "Authentication Authorization",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "user.password_reset_completed",
+      "publishers": [
+        "Authentication Authorization"
+      ],
+      "publisher": "Authentication Authorization",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "user.password_reset_requested",
+      "publishers": [
+        "Authentication Authorization"
+      ],
+      "publisher": "Authentication Authorization",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "workspace.authentication_required",
+      "publishers": [
+        "Authentication Authorization"
+      ],
+      "publisher": "Authentication Authorization",
+      "reason": "no subscribers found in assembled services"
+    },
+    {
+      "event": "workspace.user_authenticated",
+      "publishers": [
+        "Authentication Authorization"
+      ],
+      "publisher": "Authentication Authorization",
+      "reason": "no subscribers found in assembled services"
+    }
+  ],
+  "services": {
+    "Chat Messaging Service": {
+      "publishes": [
+        "chat.channel_created",
+        "chat.conversation_summarized",
+        "chat.file_uploaded",
+        "chat.message_deleted",
+        "chat.message_edited",
+        "chat.message_sent",
+        "chat.presence_updated",
+        "chat.user_joined_channel",
+        "chat.user_left_channel",
+        "chat.voice_message_transcribed"
+      ],
+      "subscribes": [
+        "auth.user_logged_in",
+        "auth.user_logged_out",
+        "notification.email_sent",
+        "project.created",
+        "project.staff_assigned",
+        "user.created"
+      ]
+    },
+    "Cache Service": {
+      "publishes": [
+        "cache.migrated",
+        "cache.migrating",
+        "cache.revert_skipped",
+        "cache.reverted",
+        "cache.reverting"
+      ],
+      "subscribes": [
+        "cache.add",
+        "cache.migrated",
+        "cache.migrating",
+        "cache.reverted",
+        "cache.reverting",
+        "cache.unlink"
+      ]
+    },
+    "Uptime Monitoring Service": {
+      "publishes": [
+        "perform_checks",
+        "send_monitor_notification"
+      ],
+      "subscribes": []
+    },
+    "Authentication Authorization": {
+      "publishes": [
+        "permission.checked",
+        "permission.granted",
+        "permission.revoked",
+        "session.created",
+        "session.destroyed",
+        "user.login_failed",
+        "user.login_success",
+        "user.logout",
+        "user.magic_link_generated",
+        "user.magic_link_used",
+        "user.oauth_connected",
+        "user.oauth_disconnected",
+        "user.password_changed",
+        "user.password_reset_completed",
+        "user.password_reset_requested",
+        "workspace.authentication_required",
+        "workspace.user_authenticated"
+      ],
+      "subscribes": [
+        "user.deactivated",
+        "workspace.role_changed",
+        "workspace.user_removed"
+      ]
+    }
+  },
+  "stats": {
+    "total_events": 45,
+    "connected": 4,
+    "unresolved_subscriptions": 11,
+    "unresolved_publications": 30,
+    "total_services": 4
+  }
+}

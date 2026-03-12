@@ -1,0 +1,26 @@
+{
+  "featureId": "cache-service",
+  "name": "Cache_Service",
+  "version": "1.0.0",
+  "basePath": "/api/cache-service",
+  "endpoints": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "summary": "Health check endpoint",
+      "description": "Returns service health status",
+      "source_file": "packages/medusa/src/commands/start.ts",
+      "source_line": 315,
+      "framework": "Express"
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "summary": "Root endpoint",
+      "description": "Service root endpoint",
+      "source_file": "packages/admin/admin-bundler/src/commands/serve.ts",
+      "source_line": 47,
+      "framework": "Express"
+    }
+  ]
+}

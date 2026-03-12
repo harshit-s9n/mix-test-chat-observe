@@ -1,0 +1,213 @@
+version: '3.8'
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+    - 6379:6379
+    volumes:
+    - redis_data:/data
+    networks:
+    - feature-bus-net
+    healthcheck:
+      test:
+      - CMD
+      - redis-cli
+      - ping
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+  postgres:
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev}
+      POSTGRES_DB: postgres
+    ports:
+    - 5432:5432
+    volumes:
+    - postgres_data:/var/lib/postgresql/data
+    networks:
+    - feature-bus-net
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U ${POSTGRES_USER:-dev}
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    build:
+      context: ./db-init
+      dockerfile: Dockerfile
+  activity-logging-service:
+    build:
+      context: .
+      dockerfile: services/activity-logging-service_Upgraded_FB/Dockerfile
+    image: mix-test-chat-observe-activity-logging-service:latest
+    ports:
+    - 3100:3100
+    environment:
+      PORT: '3100'
+      SERVICE_NAME: activity-logging-service
+      FEATURE_BUS_TYPE: redis
+      REDIS_URL: redis://redis:6379
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-dev}:${POSTGRES_PASSWORD:-dev}@postgres:5432/svc_activity_logging_service
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+    - feature-bus-net
+    restart: unless-stopped
+  uptime-monitoring-service:
+    build:
+      context: .
+      dockerfile: services/uptime-monitoring-service_Upgraded_FB/Dockerfile
+    image: mix-test-chat-observe-uptime-monitoring-service:latest
+    ports:
+    - 3104:3104
+    environment:
+      PORT: '3104'
+      SERVICE_NAME: uptime-monitoring-service
+      FEATURE_BUS_TYPE: redis
+      REDIS_URL: redis://redis:6379
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-dev}:${POSTGRES_PASSWORD:-dev}@postgres:5432/svc_uptime_monitoring_service
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+    - feature-bus-net
+    restart: unless-stopped
+  cache-service:
+    build:
+      context: .
+      dockerfile: services/cache-service_Upgraded_FB/Dockerfile
+    image: mix-test-chat-observe-cache-service:latest
+    ports:
+    - 3102:3102
+    environment:
+      PORT: '3102'
+      SERVICE_NAME: cache-service
+      FEATURE_BUS_TYPE: redis
+      REDIS_URL: redis://redis:6379
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-dev}:${POSTGRES_PASSWORD:-dev}@postgres:5432/svc_cache_service
+      ADMIN_AUTH_TYPE: ${ADMIN_AUTH_TYPE:-}
+      ADMIN_JWT_TOKEN_STORAGE_KEY: ${ADMIN_JWT_TOKEN_STORAGE_KEY:-}
+      CHUNK: ${CHUNK:-}
+      DB_HOST: ${DB_HOST:-}
+      DB_PASSWORD: ${DB_PASSWORD:-}
+      DB_TEMP_NAME: ${DB_TEMP_NAME:-}
+      DB_USERNAME: ${DB_USERNAME:-}
+      ENABLE_INDEX_MODULE: ${ENABLE_INDEX_MODULE:-}
+      GENERATE_JEST_REPORT: ${GENERATE_JEST_REPORT:-}
+      HMR_BIND_HOST: ${HMR_BIND_HOST:-}
+      HMR_CLIENT_PORT: ${HMR_CLIENT_PORT:-}
+      HMR_HOST: ${HMR_HOST:-}
+      HMR_PORT: ${HMR_PORT:-}
+      HMR_PROTOCOL: ${HMR_PROTOCOL:-}
+      JEST_WORKER_ID: ${JEST_WORKER_ID:-}
+      LOG_LEVEL: ${LOG_LEVEL:-}
+      MEDUSA_FF_MEDUSA_V2: ${MEDUSA_FF_MEDUSA_V2:-}
+      MEDUSA_FF_RBAC: ${MEDUSA_FF_RBAC:-}
+      MEDUSA_FF_TRANSLATION: ${MEDUSA_FF_TRANSLATION:-}
+      POSTGRES_URL: ${POSTGRES_URL:-}
+      __MEDUSA_ADMIN_ADDITIONAL_ALLOWED_HOSTS: ${__MEDUSA_ADMIN_ADDITIONAL_ALLOWED_HOSTS:-}
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+    - feature-bus-net
+    restart: unless-stopped
+  authentication-authorization:
+    build:
+      context: .
+      dockerfile: services/authentication-authorization_Upgraded_FB/Dockerfile
+    image: mix-test-chat-observe-authentication-authorization:latest
+    ports:
+    - 3101:3101
+    environment:
+      PORT: '3101'
+      SERVICE_NAME: authentication-authorization
+      FEATURE_BUS_TYPE: redis
+      REDIS_URL: redis://redis:6379
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-dev}:${POSTGRES_PASSWORD:-dev}@postgres:5432/svc_authentication_authorization
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_S3_BUCKET_NAME: ${AWS_S3_BUCKET_NAME:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      EMAIL_HOST: ${EMAIL_HOST:-}
+      ENABLE_EMAIL_PASSWORD: ${ENABLE_EMAIL_PASSWORD:-}
+      ENABLE_MAGIC_LINK_LOGIN: ${ENABLE_MAGIC_LINK_LOGIN:-1}
+      ENABLE_SIGNUP: ${ENABLE_SIGNUP:-1}
+      FILE_SIZE_LIMIT: ${FILE_SIZE_LIMIT:-}
+      GITEA_CLIENT_ID: ${GITEA_CLIENT_ID:-}
+      GITEA_CLIENT_SECRET: ${GITEA_CLIENT_SECRET:-}
+      GITEA_HOST: ${GITEA_HOST:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      GITHUB_ORGANIZATION_ID: ${GITHUB_ORGANIZATION_ID:-}
+      GITLAB_CLIENT_ID: ${GITLAB_CLIENT_ID:-}
+      GITLAB_CLIENT_SECRET: ${GITLAB_CLIENT_SECRET:-}
+      GITLAB_HOST: ${GITLAB_HOST:-https://gitlab.com}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      LISTEN_HTTPS_PORT: ${LISTEN_HTTPS_PORT:-}
+      LISTEN_HTTP_PORT: ${LISTEN_HTTP_PORT:-}
+      POSTGRES_DB: ${POSTGRES_DB:-}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_USER: ${POSTGRES_USER:-}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-}
+      RABBITMQ_USER: ${RABBITMQ_USER:-}
+      RABBITMQ_VHOST: ${RABBITMQ_VHOST:-}
+      VITE_ADMIN_BASE_PATH: ${VITE_ADMIN_BASE_PATH:-/god-mode}
+      VITE_ADMIN_BASE_URL: ${VITE_ADMIN_BASE_URL:-http://localhost:3001}
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+      VITE_LIVE_BASE_PATH: ${VITE_LIVE_BASE_PATH:-/live}
+      VITE_LIVE_BASE_URL: ${VITE_LIVE_BASE_URL:-http://localhost:3100}
+      VITE_SPACE_BASE_PATH: ${VITE_SPACE_BASE_PATH:-/spaces}
+      VITE_SPACE_BASE_URL: ${VITE_SPACE_BASE_URL:-http://localhost:3002}
+      VITE_WEB_BASE_URL: ${VITE_WEB_BASE_URL:-http://localhost:3000}
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+    - feature-bus-net
+    restart: unless-stopped
+  chat-messaging-service:
+    build:
+      context: .
+      dockerfile: services/chat-messaging-service_Upgraded_FB/Dockerfile
+    image: mix-test-chat-observe-chat-messaging-service:latest
+    ports:
+    - 3103:3103
+    environment:
+      PORT: '3103'
+      SERVICE_NAME: chat-messaging-service
+      FEATURE_BUS_TYPE: redis
+      REDIS_URL: redis://redis:6379
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-dev}:${POSTGRES_PASSWORD:-dev}@postgres:5432/svc_chat_messaging_service
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+    - feature-bus-net
+    restart: unless-stopped
+networks:
+  feature-bus-net:
+    driver: bridge
+volumes:
+  redis_data: {}
+  postgres_data: {}

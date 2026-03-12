@@ -1,0 +1,197 @@
+{
+  "featureId": "authentication-authorization",
+  "name": "Authentication & Authorization Service",
+  "version": "0.1.0",
+  "description": "Infrastructure requirements for authentication & authorization service",
+  "infrastructure": {
+    "compute": {
+      "type": "nodejs",
+      "runtime": "Node.js >= 18.0.0",
+      "memory": "512MB minimum",
+      "cpu": "1 vCPU minimum",
+      "scaling": {
+        "min": 2,
+        "max": 10,
+        "targetCPU": "70%"
+      }
+    },
+    "database": {
+      "type": "PostgreSQL",
+      "version": ">=13.0",
+      "connection": {
+        "poolSize": "10-50",
+        "idleTimeout": "30s",
+        "connectionTimeout": "5s"
+      },
+      "extensions": [
+        "uuid-ossp"
+      ]
+    },
+    "redis": {
+      "type": "Redis",
+      "version": ">=6.0",
+      "purpose": "Session storage and management",
+      "connection": {
+        "maxRetries": 3,
+        "retryStrategy": "exponential backoff"
+      },
+      "memory": "256MB minimum"
+    },
+    "email": {
+      "type": "SMTP",
+      "purpose": "Password reset emails",
+      "requirements": {
+        "tls": true,
+        "authentication": true
+      }
+    },
+    "monitoring": {
+      "healthCheck": {
+        "endpoint": "/health",
+        "interval": "30s",
+        "timeout": "5s"
+      },
+      "metrics": {
+        "type": "Prometheus",
+        "endpoint": "/metrics"
+      },
+      "logging": {
+        "level": "info",
+        "format": "json",
+        "destinations": [
+          "stdout",
+          "Grafana Cloud Loki"
+        ]
+      }
+    },
+    "security": {
+      "jwt": {
+        "algorithm": "HS256",
+        "accessTokenExpiry": "15m",
+        "refreshTokenExpiry": "7d"
+      },
+      "passwordHashing": {
+        "algorithm": "bcrypt",
+        "rounds": 12
+      },
+      "rateLimit": {
+        "login": "5 attempts per 15 minutes",
+        "passwordReset": "3 attempts per hour"
+      }
+    }
+  },
+  "environmentVariables": [
+    {
+      "name": "DATABASE_URL",
+      "required": true,
+      "description": "PostgreSQL connection string",
+      "example": "postgresql://user:pass@host:5432/dbname"
+    },
+    {
+      "name": "REDIS_URL",
+      "required": false,
+      "description": "Redis connection URL (alternative to REDIS_HOST/PORT)",
+      "example": "redis://localhost:6379"
+    },
+    {
+      "name": "REDIS_HOST",
+      "required": false,
+      "default": "localhost",
+      "description": "Redis host"
+    },
+    {
+      "name": "REDIS_PORT",
+      "required": false,
+      "default": "6379",
+      "description": "Redis port"
+    },
+    {
+      "name": "REDIS_PASSWORD",
+      "required": false,
+      "description": "Redis password (if authentication enabled)"
+    },
+    {
+      "name": "JWT_SECRET",
+      "required": true,
+      "description": "Secret key for JWT access tokens (min 32 chars)",
+      "security": "sensitive"
+    },
+    {
+      "name": "JWT_REFRESH_SECRET",
+      "required": true,
+      "description": "Secret key for JWT refresh tokens (min 32 chars)",
+      "security": "sensitive"
+    },
+    {
+      "name": "JWT_EXPIRY",
+      "required": false,
+      "default": "15m",
+      "description": "Access token expiry time"
+    },
+    {
+      "name": "JWT_REFRESH_EXPIRY",
+      "required": false,
+      "default": "7d",
+      "description": "Refresh token expiry time"
+    },
+    {
+      "name": "BCRYPT_ROUNDS",
+      "required": false,
+      "default": "12",
+      "description": "Bcrypt hashing rounds (10-15)"
+    },
+    {
+      "name": "EMAIL_HOST",
+      "required": true,
+      "description": "SMTP server host"
+    },
+    {
+      "name": "EMAIL_PORT",
+      "required": true,
+      "description": "SMTP server port",
+      "example": "587"
+    },
+    {
+      "name": "EMAIL_USER",
+      "required": true,
+      "description": "SMTP authentication username"
+    },
+    {
+      "name": "EMAIL_PASS",
+      "required": true,
+      "description": "SMTP authentication password",
+      "security": "sensitive"
+    },
+    {
+      "name": "EMAIL_FROM",
+      "required": true,
+      "description": "From email address for password reset emails"
+    },
+    {
+      "name": "NEXT_PUBLIC_APP_URL",
+      "required": true,
+      "description": "Base URL for password reset links",
+      "example": "https://app.example.com"
+    },
+    {
+      "name": "COOKIE_DOMAIN",
+      "required": false,
+      "description": "Cookie domain for cross-subdomain support (production only)"
+    },
+    {
+      "name": "NODE_ENV",
+      "required": false,
+      "default": "development",
+      "description": "Environment mode"
+    },
+    {
+      "name": "PORT",
+      "required": false,
+      "default": "3000",
+      "description": "HTTP server port"
+    }
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Authentication Authorization Infrastructure",
+  "service": "authentication-authorization"
+}

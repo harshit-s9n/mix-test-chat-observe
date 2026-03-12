@@ -1,0 +1,108 @@
+// Prisma Schema for Activity Logging & Audit Service
+// Database: PostgreSQL 14+
+// ORM: Prisma 5.x
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Main activity log table - immutable audit trail
+///
+/// This table stores all activity logs with:
+/// - Actor tracking (internal users or external users/clients)
+/// - Context tracking (project/case/workspace)
+/// - IP geolocation enrichment
+/// - Flexible metadata storage
+/// - Indexed for fast querying
+model activity_logs {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  // Actor information
+  actor_id              String?   @db.Uuid // Internal user ID (staff/admin)
+  external_actor_id     String?   @db.Uuid // External user ID (client/public)
+  actor_type            String    @default("internal") @db.VarChar(20) // internal | external
+
+  // Context
+  context_id            String?   @db.Uuid // Project/case/workspace ID
+
+  // Activity details
+  activity_type         String    @db.VarChar(100) // e.g., LOGIN, DOCUMENT_VIEWED, TASK_CREATED
+  description           String    // Human-readable description
+  metadata              Json?     // Flexible additional data (event payloads, etc.)
+
+  // Request information
+  ip_address            String?   @db.VarChar(45) // IPv4 or IPv6
+  user_agent            String?   // Browser/client user agent
+
+  // Geolocation (enriched from IP)
+  location_city         String?   @db.VarChar(100)
+  location_country      String?   @db.VarChar(100)
+  location_country_code String?   @db.VarChar(2) // ISO 3166-1 alpha-2
+
+  // Timestamps
+  created_at            DateTime  @default(now()) @db.Timestamptz(6)
+
+  // Indexes for performance
+  @@index([activity_type], map: "idx_activity_logs_activity_type")
+  @@index([created_at(sort: Desc)], map: "idx_activity_logs_created_at_desc")
+  @@index([actor_id, created_at(sort: Desc)], map: "idx_activity_logs_actor_created")
+  @@index([external_actor_id, created_at(sort: Desc)], map: "idx_activity_logs_external_actor_created")
+  @@index([context_id, created_at(sort: Desc)], map: "idx_activity_logs_context_created")
+  @@index([actor_type], map: "idx_activity_logs_actor_type")
+  @@index([metadata], map: "idx_activity_logs_metadata", type: Gin)
+  @@index([ip_address], map: "idx_activity_logs_ip_address")
+  @@index([location_country], map: "idx_activity_logs_location_country")
+}
+
+// Note: This service uses a single unified activity log table.
+//
+// Original case management system had separate tables for:
+// - AppointmentActivityLog
+// - TaskActivityLog
+// - ClientActivityLog
+//
+// This has been consolidated into one table with:
+// - context_id to link to specific entities (appointments, tasks, etc.)
+// - activity_type to categorize the activity
+// - metadata to store entity-specific details
+//
+// Benefits:
+// - Single source of truth for all audit logs
+// - Easier to query across all activity types
+// - Simpler schema and maintenance
+// - Better for cross-entity analytics
+//
+// If you need entity-specific tables, you can add them below:
+//
+// model appointment_activity_logs {
+//   id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+//   appointment_id String   @db.Uuid
+//   user_id        String?  @db.Uuid
+//   client_id      String?  @db.Uuid
+//   activity_type  String   @db.VarChar(100)
+//   description    String
+//   metadata       Json?
+//   created_at     DateTime @default(now()) @db.Timestamptz(6)
+//
+//   @@index([appointment_id, created_at(sort: Desc)])
+// }
+//
+// model task_activity_logs {
+//   id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+//   task_id       String   @db.Uuid
+//   user_id       String?  @db.Uuid
+//   client_id     String?  @db.Uuid
+//   activity_type String   @db.VarChar(100)
+//   field_name    String?  @db.VarChar(100) // which field changed
+//   old_value     String?
+//   new_value     String?
+//   description   String
+//   created_at    DateTime @default(now()) @db.Timestamptz(6)
+//
+//   @@index([task_id, created_at(sort: Desc)])
+// }

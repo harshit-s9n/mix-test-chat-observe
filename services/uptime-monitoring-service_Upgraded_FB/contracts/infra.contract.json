@@ -1,0 +1,30 @@
+{
+  "featureId": "uptime-monitoring-service",
+  "name": "Uptime_Monitoring_Service",
+  "version": "1.0.0",
+  "description": "Infrastructure requirements for Uptime_Monitoring_Service",
+  "infrastructure": {
+    "compute": {
+      "baseImage": "python:3.11",
+      "type": "python",
+      "runtime": "Python >= 3.11"
+    },
+    "databases": [
+      {
+        "type": "PostgreSQL"
+      },
+      {
+        "type": "Redis"
+      }
+    ],
+    "queues": [
+      {
+        "type": "Celery"
+      }
+    ],
+    "networking": {
+      "port": 8080,
+      "protocol": "HTTP"
+    }
+  }
+}

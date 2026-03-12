@@ -1,0 +1,275 @@
+{
+  "tables": [
+    {
+      "table": "roles",
+      "description": "Default system roles for RBAC",
+      "priority": 1,
+      "data": [
+        {
+          "role": "admin",
+          "description": "Full system access",
+          "is_system_role": true
+        },
+        {
+          "role": "member",
+          "description": "Standard user access",
+          "is_system_role": true
+        },
+        {
+          "role": "viewer",
+          "description": "Read-only access",
+          "is_system_role": true
+        },
+        {
+          "role": "guest",
+          "description": "Limited guest access",
+          "is_system_role": true
+        }
+      ],
+      "service": "Authentication Authorization"
+    },
+    {
+      "table": "permissions",
+      "description": "Default resource-action permission pairs",
+      "priority": 2,
+      "data": [
+        {
+          "resource": "users",
+          "action": "create",
+          "description": "Create user accounts"
+        },
+        {
+          "resource": "users",
+          "action": "read",
+          "description": "View user profiles"
+        },
+        {
+          "resource": "users",
+          "action": "update",
+          "description": "Edit user profiles"
+        },
+        {
+          "resource": "users",
+          "action": "delete",
+          "description": "Delete user accounts"
+        },
+        {
+          "resource": "roles",
+          "action": "create",
+          "description": "Create roles"
+        },
+        {
+          "resource": "roles",
+          "action": "read",
+          "description": "View roles"
+        },
+        {
+          "resource": "roles",
+          "action": "update",
+          "description": "Edit roles"
+        },
+        {
+          "resource": "roles",
+          "action": "delete",
+          "description": "Delete roles"
+        },
+        {
+          "resource": "permissions",
+          "action": "read",
+          "description": "View permissions"
+        },
+        {
+          "resource": "permissions",
+          "action": "assign",
+          "description": "Assign permissions to roles"
+        }
+      ],
+      "service": "Authentication Authorization"
+    },
+    {
+      "table": "session_timeout_settings",
+      "description": "Default session timeout configuration per user type",
+      "priority": 3,
+      "data": [
+        {
+          "user_type": "admin",
+          "idle_timeout_minutes": 30,
+          "absolute_timeout_minutes": 480,
+          "warning_before_minutes": 5,
+          "is_enabled": true
+        },
+        {
+          "user_type": "member",
+          "idle_timeout_minutes": 60,
+          "absolute_timeout_minutes": 720,
+          "warning_before_minutes": 5,
+          "is_enabled": true
+        },
+        {
+          "user_type": "viewer",
+          "idle_timeout_minutes": 30,
+          "absolute_timeout_minutes": 480,
+          "warning_before_minutes": 5,
+          "is_enabled": true
+        },
+        {
+          "user_type": "guest",
+          "idle_timeout_minutes": 15,
+          "absolute_timeout_minutes": 120,
+          "warning_before_minutes": 3,
+          "is_enabled": true
+        }
+      ],
+      "service": "Authentication Authorization"
+    }
+  ],
+  "services": {
+    "Activity Logging Service": {
+      "name": "Activity Logging & Audit Service Database Schema Contract Seeds",
+      "version": "1.0.0",
+      "seeds": []
+    },
+    "Uptime Monitoring Service": {
+      "featureId": "uptime-monitoring-service",
+      "name": "Uptime_Monitoring_Service",
+      "version": "1.0.0",
+      "description": "Initial/reference data for Uptime_Monitoring_Service",
+      "seeds": []
+    },
+    "Cache Service": {
+      "name": "Cache_Service Seeds",
+      "version": "1.0.0",
+      "seeds": []
+    },
+    "Authentication Authorization": {
+      "name": "Authentication & Authorization Seeds",
+      "version": "1.0.0",
+      "seeds": [
+        {
+          "table": "roles",
+          "description": "Default system roles for RBAC",
+          "priority": 1,
+          "data": [
+            {
+              "role": "admin",
+              "description": "Full system access",
+              "is_system_role": true
+            },
+            {
+              "role": "member",
+              "description": "Standard user access",
+              "is_system_role": true
+            },
+            {
+              "role": "viewer",
+              "description": "Read-only access",
+              "is_system_role": true
+            },
+            {
+              "role": "guest",
+              "description": "Limited guest access",
+              "is_system_role": true
+            }
+          ]
+        },
+        {
+          "table": "permissions",
+          "description": "Default resource-action permission pairs",
+          "priority": 2,
+          "data": [
+            {
+              "resource": "users",
+              "action": "create",
+              "description": "Create user accounts"
+            },
+            {
+              "resource": "users",
+              "action": "read",
+              "description": "View user profiles"
+            },
+            {
+              "resource": "users",
+              "action": "update",
+              "description": "Edit user profiles"
+            },
+            {
+              "resource": "users",
+              "action": "delete",
+              "description": "Delete user accounts"
+            },
+            {
+              "resource": "roles",
+              "action": "create",
+              "description": "Create roles"
+            },
+            {
+              "resource": "roles",
+              "action": "read",
+              "description": "View roles"
+            },
+            {
+              "resource": "roles",
+              "action": "update",
+              "description": "Edit roles"
+            },
+            {
+              "resource": "roles",
+              "action": "delete",
+              "description": "Delete roles"
+            },
+            {
+              "resource": "permissions",
+              "action": "read",
+              "description": "View permissions"
+            },
+            {
+              "resource": "permissions",
+              "action": "assign",
+              "description": "Assign permissions to roles"
+            }
+          ]
+        },
+        {
+          "table": "session_timeout_settings",
+          "description": "Default session timeout configuration per user type",
+          "priority": 3,
+          "data": [
+            {
+              "user_type": "admin",
+              "idle_timeout_minutes": 30,
+              "absolute_timeout_minutes": 480,
+              "warning_before_minutes": 5,
+              "is_enabled": true
+            },
+            {
+              "user_type": "member",
+              "idle_timeout_minutes": 60,
+              "absolute_timeout_minutes": 720,
+              "warning_before_minutes": 5,
+              "is_enabled": true
+            },
+            {
+              "user_type": "viewer",
+              "idle_timeout_minutes": 30,
+              "absolute_timeout_minutes": 480,
+              "warning_before_minutes": 5,
+              "is_enabled": true
+            },
+            {
+              "user_type": "guest",
+              "idle_timeout_minutes": 15,
+              "absolute_timeout_minutes": 120,
+              "warning_before_minutes": 3,
+              "is_enabled": true
+            }
+          ]
+        }
+      ]
+    },
+    "Chat Messaging Service": {
+      "name": "Chat Messaging Service Schema Seeds",
+      "version": "1.0.0",
+      "seeds": []
+    }
+  }
+}

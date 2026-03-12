@@ -1,0 +1,631 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "serviceName": "chat-messaging-service",
+  "version": "1.0.0",
+  "description": "External and internal dependencies for Chat & Messaging Service including Node.js packages, external APIs, and Feature Bus integration",
+  "runtime": {
+    "platform": "Node.js",
+    "minimumVersion": "18.0.0",
+    "recommendedVersion": "20.x LTS",
+    "packageManager": "npm",
+    "typescript": {
+      "required": true,
+      "version": "^5.0.0"
+    }
+  },
+  "dependencies": {
+    "production": [
+      {
+        "name": "express",
+        "version": "^4.18.0",
+        "purpose": "HTTP server framework for REST API endpoints",
+        "critical": true
+      },
+      {
+        "name": "ws",
+        "version": "^8.14.0",
+        "purpose": "WebSocket server implementation for real-time messaging",
+        "critical": true
+      },
+      {
+        "name": "@sekondbrainailabs/feature-bus",
+        "version": "^1.0.0",
+        "purpose": "Event-driven communication with other microservices",
+        "critical": true,
+        "notes": "Transport-agnostic (memory, Redis, HTTP, Kafka)"
+      },
+      {
+        "name": "pg",
+        "version": "^8.11.0",
+        "purpose": "PostgreSQL client for database operations",
+        "critical": true
+      },
+      {
+        "name": "@prisma/client",
+        "version": "^5.0.0",
+        "purpose": "Type-safe database ORM for PostgreSQL",
+        "critical": true
+      },
+      {
+        "name": "jsonwebtoken",
+        "version": "^9.0.0",
+        "purpose": "JWT token validation for authentication",
+        "critical": true
+      },
+      {
+        "name": "groq-sdk",
+        "version": "^0.3.0",
+        "purpose": "Groq API client for Whisper voice transcription",
+        "critical": false,
+        "notes": "Required for voice message transcription feature"
+      },
+      {
+        "name": "sharp",
+        "version": "^0.32.0",
+        "purpose": "Image processing and thumbnail generation",
+        "critical": false,
+        "notes": "Used for image attachment previews"
+      },
+      {
+        "name": "multer",
+        "version": "^1.4.5-lts.1",
+        "purpose": "Multipart form data parser for file uploads",
+        "critical": true
+      },
+      {
+        "name": "minio",
+        "version": "^7.1.0",
+        "purpose": "MinIO/S3 client for object storage",
+        "critical": true,
+        "notes": "Stores message attachments and voice files"
+      },
+      {
+        "name": "uuid",
+        "version": "^9.0.0",
+        "purpose": "UUID generation for IDs",
+        "critical": true
+      },
+      {
+        "name": "dotenv",
+        "version": "^16.0.0",
+        "purpose": "Environment variable management",
+        "critical": true
+      },
+      {
+        "name": "cors",
+        "version": "^2.8.5",
+        "purpose": "Cross-Origin Resource Sharing configuration",
+        "critical": true
+      },
+      {
+        "name": "cookie-parser",
+        "version": "^1.4.6",
+        "purpose": "Parse cookies for JWT authentication",
+        "critical": true
+      },
+      {
+        "name": "ioredis",
+        "version": "^5.3.0",
+        "purpose": "Redis client for Feature Bus and caching",
+        "critical": true,
+        "notes": "Required for multi-instance deployments"
+      }
+    ],
+    "development": [
+      {
+        "name": "@types/express",
+        "version": "^4.17.0",
+        "purpose": "TypeScript definitions for Express"
+      },
+      {
+        "name": "@types/node",
+        "version": "^20.0.0",
+        "purpose": "TypeScript definitions for Node.js"
+      },
+      {
+        "name": "@types/pg",
+        "version": "^8.10.0",
+        "purpose": "TypeScript definitions for pg"
+      },
+      {
+        "name": "@types/ws",
+        "version": "^8.5.0",
+        "purpose": "TypeScript definitions for ws"
+      },
+      {
+        "name": "@types/jsonwebtoken",
+        "version": "^9.0.0",
+        "purpose": "TypeScript definitions for jsonwebtoken"
+      },
+      {
+        "name": "@types/multer",
+        "version": "^1.4.0",
+        "purpose": "TypeScript definitions for multer"
+      },
+      {
+        "name": "@types/cookie-parser",
+        "version": "^1.4.0",
+        "purpose": "TypeScript definitions for cookie-parser"
+      },
+      {
+        "name": "prisma",
+        "version": "^5.0.0",
+        "purpose": "Prisma CLI for migrations and schema management"
+      },
+      {
+        "name": "typescript",
+        "version": "^5.0.0",
+        "purpose": "TypeScript compiler"
+      },
+      {
+        "name": "tsx",
+        "version": "^3.12.0",
+        "purpose": "TypeScript execution for development"
+      },
+      {
+        "name": "nodemon",
+        "version": "^3.0.0",
+        "purpose": "Auto-restart on file changes during development"
+      },
+      {
+        "name": "eslint",
+        "version": "^8.50.0",
+        "purpose": "Code linting"
+      },
+      {
+        "name": "@typescript-eslint/parser",
+        "version": "^6.0.0",
+        "purpose": "ESLint TypeScript parser"
+      },
+      {
+        "name": "@typescript-eslint/eslint-plugin",
+        "version": "^6.0.0",
+        "purpose": "ESLint TypeScript rules"
+      },
+      {
+        "name": "prettier",
+        "version": "^3.0.0",
+        "purpose": "Code formatting"
+      }
+    ],
+    "services": [],
+    "infrastructure": []
+  },
+  "externalAPIs": [
+    {
+      "name": "Groq API",
+      "purpose": "Voice message transcription using Whisper large-v3 model",
+      "endpoint": "https://api.groq.com/openai/v1/audio/transcriptions",
+      "authentication": {
+        "type": "API Key",
+        "header": "Authorization: Bearer <GROQ_API_KEY>"
+      },
+      "rateLimit": {
+        "requests": "Check Groq pricing tier",
+        "notes": "Implement queueing for high-volume transcriptions"
+      },
+      "fallback": "Queue transcriptions and retry on failure",
+      "cost": "Per audio minute transcribed",
+      "required": false,
+      "environmentVariable": "GROQ_API_KEY"
+    },
+    {
+      "name": "Translation Service",
+      "purpose": "Multi-language translation (EN, AR, RU, ZH)",
+      "endpoint": "Configurable translation service endpoint",
+      "authentication": {
+        "type": "API Key or JWT",
+        "notes": "Depends on your translation provider"
+      },
+      "rateLimit": "Depends on provider",
+      "fallback": "Store translation_status as 'failed' and retry later",
+      "required": false,
+      "environmentVariable": "TRANSLATION_API_URL, TRANSLATION_API_KEY"
+    },
+    {
+      "name": "AI Summarization Service",
+      "purpose": "Conversation summarization (brief/moderate/detailed)",
+      "endpoint": "Your AI service endpoint (OpenAI, Anthropic, etc.)",
+      "authentication": {
+        "type": "API Key",
+        "header": "Authorization: Bearer <AI_API_KEY>"
+      },
+      "rateLimit": "Depends on provider",
+      "fallback": "Return error to user if unavailable",
+      "required": false,
+      "environmentVariable": "AI_API_KEY, AI_API_URL"
+    }
+  ],
+  "internalServices": [
+    {
+      "name": "Authentication Service",
+      "purpose": "JWT token generation and validation",
+      "integration": {
+        "type": "Shared JWT secret or public key",
+        "verification": "jsonwebtoken library"
+      },
+      "events": {
+        "subscribes": [
+          "auth.user_logged_in",
+          "auth.user_logged_out"
+        ],
+        "notes": "Updates user presence on login/logout"
+      },
+      "required": true
+    },
+    {
+      "name": "User Service",
+      "purpose": "User profile data (name, avatar, etc.)",
+      "integration": {
+        "type": "HTTP API or Feature Bus",
+        "endpoints": [
+          "GET /api/v1/users/{id} - Get user profile"
+        ]
+      },
+      "fallback": "Return userId only if service unavailable",
+      "required": false
+    },
+    {
+      "name": "Notification Service",
+      "purpose": "Send notifications for unread messages",
+      "integration": {
+        "type": "Feature Bus event publishing",
+        "events": [
+          "chat.message_sent → notification.send (email, push, in-app)"
+        ]
+      },
+      "required": false
+    },
+    {
+      "name": "Activity Logging Service",
+      "purpose": "Audit trail of chat actions",
+      "integration": {
+        "type": "Feature Bus event publishing",
+        "events": [
+          "chat.message_sent",
+          "chat.message_edited",
+          "chat.message_deleted",
+          "chat.file_uploaded",
+          "chat.channel_created"
+        ]
+      },
+      "required": false
+    },
+    {
+      "name": "Cloud Storage Service",
+      "purpose": "Unified storage interface (if using abstraction layer)",
+      "integration": {
+        "type": "HTTP API or direct MinIO client",
+        "notes": "Can use cloud-storage-service or direct MinIO integration"
+      },
+      "required": false
+    },
+    {
+      "name": "Duplicate Detection Service",
+      "purpose": "Detect duplicate messages before sending",
+      "integration": {
+        "type": "HTTP API",
+        "endpoints": [
+          "POST /api/v1/duplicate-detection/check"
+        ]
+      },
+      "fallback": "Skip duplicate check if service unavailable",
+      "required": false
+    }
+  ],
+  "featureBusConfiguration": {
+    "clientId": "chat-messaging-service",
+    "transport": {
+      "type": "redis",
+      "fallback": "memory (for development)",
+      "configuration": {
+        "redis": {
+          "url": "process.env.REDIS_URL",
+          "connectionPool": {
+            "min": 10,
+            "max": 50
+          }
+        }
+      }
+    },
+    "publishedEvents": [
+      {
+        "eventType": "chat.message_sent",
+        "payload": {
+          "messageId": "UUID",
+          "channelId": "UUID (if channel message)",
+          "senderId": "UUID",
+          "senderType": "staff | participant",
+          "recipientId": "UUID (if direct message)",
+          "recipientType": "staff | participant",
+          "content": "string",
+          "messageType": "text | file | voice",
+          "hasAttachments": "boolean"
+        }
+      },
+      {
+        "eventType": "chat.message_edited",
+        "payload": {
+          "messageId": "UUID",
+          "senderId": "UUID",
+          "senderType": "staff | participant",
+          "newContent": "string",
+          "editedAt": "ISO 8601 timestamp"
+        }
+      },
+      {
+        "eventType": "chat.message_deleted",
+        "payload": {
+          "messageId": "UUID",
+          "senderId": "UUID",
+          "senderType": "staff | participant",
+          "deletedAt": "ISO 8601 timestamp"
+        }
+      },
+      {
+        "eventType": "chat.file_uploaded",
+        "payload": {
+          "fileId": "UUID",
+          "fileName": "string",
+          "fileSize": "number",
+          "fileType": "string",
+          "uploadedBy": "UUID",
+          "uploadedByType": "staff | participant"
+        }
+      },
+      {
+        "eventType": "chat.voice_message_transcribed",
+        "payload": {
+          "fileId": "UUID",
+          "transcription": "string",
+          "language": "string",
+          "duration": "number"
+        }
+      },
+      {
+        "eventType": "chat.channel_created",
+        "payload": {
+          "channelId": "UUID",
+          "channelName": "string",
+          "channelType": "public | private",
+          "channelCategory": "STANDARD | GENERAL_CHAT | PROJECT_EXTERNAL | PROJECT_INTERNAL",
+          "createdBy": "UUID",
+          "createdByType": "staff | participant"
+        }
+      },
+      {
+        "eventType": "chat.user_joined_channel",
+        "payload": {
+          "channelId": "UUID",
+          "userId": "UUID",
+          "userType": "staff | participant"
+        }
+      },
+      {
+        "eventType": "chat.user_left_channel",
+        "payload": {
+          "channelId": "UUID",
+          "userId": "UUID",
+          "userType": "staff | participant"
+        }
+      },
+      {
+        "eventType": "chat.presence_updated",
+        "payload": {
+          "userId": "UUID",
+          "userType": "staff | participant",
+          "status": "online | offline | away"
+        }
+      },
+      {
+        "eventType": "chat.conversation_summarized",
+        "payload": {
+          "conversationType": "direct | channel",
+          "conversationId": "UUID",
+          "summary": "string",
+          "summaryLength": "brief | moderate | detailed",
+          "language": "en | ar | ru | zh"
+        }
+      }
+    ],
+    "subscribedEvents": [
+      {
+        "eventType": "auth.user_logged_in",
+        "handler": "Update user presence to 'online'"
+      },
+      {
+        "eventType": "auth.user_logged_out",
+        "handler": "Update user presence to 'offline'"
+      },
+      {
+        "eventType": "user.created",
+        "handler": "Initialize chat preferences and create general chat channel"
+      },
+      {
+        "eventType": "project.created",
+        "handler": "Create project-specific channels (PROJECT_EXTERNAL, PROJECT_INTERNAL)"
+      },
+      {
+        "eventType": "project.staff_assigned",
+        "handler": "Add staff to project channels"
+      },
+      {
+        "eventType": "notification.email_sent",
+        "handler": "Optional: Track notification delivery for messages"
+      }
+    ]
+  },
+  "databaseMigrations": {
+    "tool": "Prisma Migrate",
+    "commands": {
+      "createMigration": "npx prisma migrate dev --name <migration_name>",
+      "applyMigrations": "npx prisma migrate deploy",
+      "generateClient": "npx prisma generate"
+    },
+    "notes": "Run migrations before starting the service"
+  },
+  "environmentVariables": {
+    "required": [
+      {
+        "name": "DATABASE_URL",
+        "description": "PostgreSQL connection string",
+        "example": "postgresql://user:password@localhost:5432/chat_db"
+      },
+      {
+        "name": "REDIS_URL",
+        "description": "Redis connection string for Feature Bus",
+        "example": "redis://localhost:6379"
+      },
+      {
+        "name": "JWT_SECRET",
+        "description": "Secret key for JWT token validation",
+        "example": "your-super-secret-jwt-key"
+      },
+      {
+        "name": "MINIO_ENDPOINT",
+        "description": "MinIO/S3 endpoint",
+        "example": "localhost"
+      },
+      {
+        "name": "MINIO_PORT",
+        "description": "MinIO port",
+        "example": "9000"
+      },
+      {
+        "name": "MINIO_ACCESS_KEY",
+        "description": "MinIO access key",
+        "example": "minioadmin"
+      },
+      {
+        "name": "MINIO_SECRET_KEY",
+        "description": "MinIO secret key",
+        "example": "minioadmin"
+      },
+      {
+        "name": "MINIO_BUCKET_NAME",
+        "description": "MinIO bucket for chat files",
+        "example": "chat-files"
+      }
+    ],
+    "optional": [
+      {
+        "name": "GROQ_API_KEY",
+        "description": "Groq API key for voice transcription",
+        "default": null
+      },
+      {
+        "name": "WHISPER_MODEL",
+        "description": "Whisper model to use for transcription",
+        "default": "whisper-large-v3"
+      },
+      {
+        "name": "AI_API_KEY",
+        "description": "AI service API key for summarization",
+        "default": null
+      },
+      {
+        "name": "TRANSLATION_API_URL",
+        "description": "Translation service endpoint",
+        "default": null
+      },
+      {
+        "name": "TRANSLATION_API_KEY",
+        "description": "Translation service API key",
+        "default": null
+      },
+      {
+        "name": "WEBSOCKET_PORT",
+        "description": "WebSocket server port",
+        "default": "3001"
+      },
+      {
+        "name": "WEBSOCKET_PATH",
+        "description": "WebSocket server path",
+        "default": "/api/ws/chat"
+      },
+      {
+        "name": "MAX_MESSAGE_LENGTH",
+        "description": "Maximum message content length",
+        "default": "10000"
+      },
+      {
+        "name": "MAX_FILE_SIZE_MB",
+        "description": "Maximum file upload size in MB",
+        "default": "100"
+      },
+      {
+        "name": "ENABLE_FILE_UPLOADS",
+        "description": "Enable file upload feature",
+        "default": "true"
+      },
+      {
+        "name": "ENABLE_VOICE_MESSAGES",
+        "description": "Enable voice message feature",
+        "default": "true"
+      },
+      {
+        "name": "ENABLE_TRANSLATION",
+        "description": "Enable message translation",
+        "default": "true"
+      },
+      {
+        "name": "ENABLE_AI_SUMMARIZATION",
+        "description": "Enable AI conversation summarization",
+        "default": "true"
+      },
+      {
+        "name": "ENABLE_DUPLICATE_DETECTION",
+        "description": "Enable duplicate message detection",
+        "default": "true"
+      },
+      {
+        "name": "DUPLICATE_DETECTION_THRESHOLD",
+        "description": "Similarity threshold for duplicate detection",
+        "default": "0.95"
+      },
+      {
+        "name": "PRESENCE_TIMEOUT_MINUTES",
+        "description": "Minutes of inactivity before marking user offline",
+        "default": "5"
+      },
+      {
+        "name": "PRESENCE_UPDATE_INTERVAL_SECONDS",
+        "description": "Interval for presence heartbeat updates",
+        "default": "30"
+      },
+      {
+        "name": "FEATURE_BUS_TYPE",
+        "description": "Feature Bus transport type",
+        "default": "redis"
+      },
+      {
+        "name": "FEATURE_BUS_SERVICE_NAME",
+        "description": "Service name for Feature Bus",
+        "default": "chat-messaging-service"
+      }
+    ]
+  },
+  "testing": {
+    "unit": {
+      "framework": "Jest",
+      "coverage": "> 80%"
+    },
+    "integration": {
+      "framework": "Jest + Supertest",
+      "coverage": "All API endpoints"
+    },
+    "e2e": {
+      "framework": "Playwright or Cypress",
+      "coverage": "WebSocket + HTTP workflow"
+    }
+  },
+  "documentation": {
+    "readme": "README.md - Quick start guide",
+    "spec": "SPEC.md - Detailed technical specification",
+    "extractionSummary": "EXTRACTION_SUMMARY.md - Complete extraction documentation",
+    "apiDocs": "OpenAPI/Swagger spec available at /api-docs",
+    "eventCatalog": "All Feature Bus events documented in events.contract.json"
+  },
+  "featureId": "chat-messaging-service",
+  "name": "Chat Messaging Service Dependencies"
+}

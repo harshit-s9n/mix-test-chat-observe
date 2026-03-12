@@ -1,0 +1,135 @@
+{
+  "featureId": "authentication-authorization",
+  "name": "Authentication & Authorization Service",
+  "version": "0.1.0",
+  "description": "External dependencies and service integrations",
+  "dependencies": {
+    "npm": [
+      {
+        "package": "express",
+        "version": "^4.18.0",
+        "purpose": "HTTP server framework"
+      },
+      {
+        "package": "jsonwebtoken",
+        "version": "^9.0.0",
+        "purpose": "JWT token generation and validation"
+      },
+      {
+        "package": "bcryptjs",
+        "version": "^2.4.3",
+        "purpose": "Password hashing"
+      },
+      {
+        "package": "pg",
+        "version": "^8.11.0",
+        "purpose": "PostgreSQL client"
+      },
+      {
+        "package": "ioredis",
+        "version": "^5.3.0",
+        "purpose": "Redis client for session management"
+      },
+      {
+        "package": "nodemailer",
+        "version": "^6.9.0",
+        "purpose": "Email sending for password reset"
+      },
+      {
+        "package": "dotenv",
+        "version": "^16.0.0",
+        "purpose": "Environment variable management"
+      },
+      {
+        "package": "zod",
+        "version": "^3.22.0",
+        "purpose": "Schema validation"
+      },
+      {
+        "package": "cors",
+        "version": "^2.8.5",
+        "purpose": "CORS middleware"
+      },
+      {
+        "package": "cookie-parser",
+        "version": "^1.4.6",
+        "purpose": "Cookie parsing middleware"
+      }
+    ],
+    "devDependencies": [
+      {
+        "package": "typescript",
+        "version": "^5.0.0",
+        "purpose": "TypeScript compiler"
+      },
+      {
+        "package": "@types/node",
+        "version": "^20.0.0",
+        "purpose": "Node.js type definitions"
+      },
+      {
+        "package": "@types/express",
+        "version": "^4.17.0",
+        "purpose": "Express type definitions"
+      },
+      {
+        "package": "@types/jsonwebtoken",
+        "version": "^9.0.0",
+        "purpose": "JWT type definitions"
+      },
+      {
+        "package": "@types/bcryptjs",
+        "version": "^2.4.0",
+        "purpose": "Bcrypt type definitions"
+      },
+      {
+        "package": "@types/nodemailer",
+        "version": "^6.4.0",
+        "purpose": "Nodemailer type definitions"
+      },
+      {
+        "package": "@types/cookie-parser",
+        "version": "^1.4.0",
+        "purpose": "Cookie parser type definitions"
+      },
+      {
+        "package": "tsx",
+        "version": "^4.0.0",
+        "purpose": "TypeScript execution"
+      }
+    ],
+    "external": {
+      "featureBus": {
+        "required": true,
+        "version": ">=1.0.0",
+        "purpose": "Event bus for publishing authentication events",
+        "clientId": "authentication-authorization"
+      },
+      "activityLogger": {
+        "required": false,
+        "purpose": "Audit logging for authentication events (optional integration)"
+      }
+    },
+    "services": [],
+    "infrastructure": []
+  },
+  "integrations": {
+    "outbound": [
+      {
+        "service": "email",
+        "protocol": "SMTP",
+        "purpose": "Send password reset emails",
+        "endpoints": [
+          "SMTP server configured via EMAIL_HOST"
+        ]
+      }
+    ],
+    "inbound": [
+      {
+        "protocol": "HTTP",
+        "port": 3000,
+        "endpoints": "See api.contract.json"
+      }
+    ]
+  }
+}

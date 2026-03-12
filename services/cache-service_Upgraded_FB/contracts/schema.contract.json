@@ -1,0 +1,56 @@
+{
+  "featureId": "cache-service",
+  "name": "Cache_Service",
+  "version": "1.0.0",
+  "description": "Database schema owned by Cache_Service",
+  "tables": [
+    {
+      "name": "cache_entries",
+      "description": "Cache storage table for Redis and in-memory caching",
+      "columns": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "primary": true,
+          "default": "gen_random_uuid()",
+          "nullable": false
+        },
+        {
+          "name": "key",
+          "type": "VARCHAR(255)",
+          "nullable": false,
+          "unique": true,
+          "description": "Cache key"
+        },
+        {
+          "name": "value",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Cached value"
+        },
+        {
+          "name": "ttl",
+          "type": "INTEGER",
+          "nullable": true,
+          "description": "Time to live in seconds"
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        },
+        {
+          "name": "expires_at",
+          "type": "TIMESTAMP",
+          "nullable": true,
+          "description": "Expiration timestamp"
+        }
+      ],
+      "indexes": [
+        { "columns": ["key"], "unique": true },
+        { "columns": ["expires_at"] }
+      ]
+    }
+  ]
+}

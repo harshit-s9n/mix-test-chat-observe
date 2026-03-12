@@ -1,0 +1,397 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "serviceName": "chat-messaging-service",
+  "version": "1.0.0",
+  "description": "Infrastructure requirements for Chat & Messaging Service including WebSocket support, Redis for Feature Bus, PostgreSQL database, and MinIO/S3 for file storage",
+  "infrastructure": {
+    "compute": {
+      "type": "container",
+      "minimumCPU": "2 cores",
+      "minimumRAM": "4 GB",
+      "recommendedCPU": "4 cores",
+      "recommendedRAM": "8 GB",
+      "scaling": {
+        "type": "horizontal",
+        "minInstances": 2,
+        "maxInstances": 10,
+        "scaleMetric": "cpu_utilization",
+        "scaleThreshold": 70
+      },
+      "notes": "WebSocket connections require persistent connections; use sticky sessions or Redis for state management"
+    },
+    "database": {
+      "type": "PostgreSQL",
+      "minimumVersion": "14.0",
+      "recommendedVersion": "15.0+",
+      "storage": {
+        "initialSize": "20 GB",
+        "growthRate": "~500 MB per 10,000 messages",
+        "retention": "Messages retained indefinitely (soft delete)"
+      },
+      "performance": {
+        "connectionPool": {
+          "min": 10,
+          "max": 100,
+          "idleTimeout": "10 minutes"
+        },
+        "indexes": "Required on all foreign keys and query fields",
+        "vacuuming": "Auto-vacuum enabled for high-write tables"
+      },
+      "backup": {
+        "frequency": "Daily",
+        "retention": "30 days",
+        "pointInTimeRecovery": true
+      }
+    },
+    "cache": {
+      "type": "Redis",
+      "minimumVersion": "6.0",
+      "recommendedVersion": "7.0+",
+      "purpose": [
+        "Feature Bus messaging",
+        "WebSocket connection tracking",
+        "Presence status cache"
+      ],
+      "configuration": {
+        "maxMemory": "2 GB",
+        "evictionPolicy": "allkeys-lru",
+        "persistence": "RDB + AOF for durability"
+      },
+      "performance": {
+        "connectionPool": {
+          "min": 10,
+          "max": 50
+        }
+      }
+    },
+    "storage": {
+      "type": "Object Storage (MinIO/S3)",
+      "provider": "MinIO or AWS S3 compatible",
+      "buckets": [
+        {
+          "name": "chat-files",
+          "purpose": "Message attachments (images, documents, videos, audio)",
+          "versioning": false,
+          "lifecycle": "Retain indefinitely or apply custom policy",
+          "encryption": "Server-side encryption (SSE-S3 or SSE-KMS)",
+          "accessControl": "Private (presigned URLs for downloads)"
+        },
+        {
+          "name": "chat-voice-messages",
+          "purpose": "Voice message audio files",
+          "versioning": false,
+          "lifecycle": "Retain for 1 year or as per policy",
+          "encryption": "Server-side encryption",
+          "accessControl": "Private"
+        }
+      ],
+      "estimatedUsage": "~10 GB per 1,000 file attachments (average 10 MB per file)",
+      "cdn": {
+        "recommended": true,
+        "purpose": "Faster file downloads for frequently accessed attachments"
+      }
+    },
+    "webSocket": {
+      "server": "ws (Node.js WebSocket library)",
+      "path": "/api/ws/chat",
+      "port": 3001,
+      "authentication": "JWT (via cookies or query parameter)",
+      "heartbeat": {
+        "interval": "30 seconds",
+        "timeout": "60 seconds"
+      },
+      "maxConnections": "10,000 concurrent connections per instance",
+      "loadBalancing": {
+        "required": true,
+        "stickySession": true,
+        "notes": "Use sticky sessions or Redis adapter for multi-instance deployments"
+      },
+      "proxy": {
+        "nginx": {
+          "config": "proxy_set_header Upgrade $http_upgrade; proxy_set_header Connection 'upgrade';",
+          "timeout": "proxy_read_timeout 3600s;"
+        },
+        "awsALB": {
+          "targetGroup": "Enable WebSocket support with sticky sessions",
+          "healthCheck": "HTTP /health endpoint"
+        }
+      }
+    },
+    "networking": {
+      "ingress": {
+        "http": {
+          "port": 3000,
+          "protocol": "HTTP/HTTPS",
+          "endpoints": [
+            "/api/v1/chat/*",
+            "/health",
+            "/metrics"
+          ]
+        },
+        "webSocket": {
+          "port": 3001,
+          "protocol": "WS/WSS",
+          "path": "/api/ws/chat"
+        }
+      },
+      "egress": {
+        "database": "PostgreSQL on port 5432",
+        "redis": "Redis on port 6379",
+        "objectStorage": "MinIO/S3 on port 9000 or 443 (HTTPS)",
+        "groqAPI": "HTTPS to api.groq.com (for voice transcription)",
+        "translationAPI": "HTTPS to your translation service",
+        "aiSummarizationAPI": "HTTPS to your AI service"
+      },
+      "firewall": {
+        "allowInbound": [
+          "HTTP/HTTPS 3000",
+          "WebSocket 3001"
+        ],
+        "allowOutbound": [
+          "PostgreSQL 5432",
+          "Redis 6379",
+          "MinIO 9000",
+          "HTTPS 443"
+        ]
+      }
+    },
+    "monitoring": {
+      "healthCheck": {
+        "endpoint": "/health",
+        "interval": "30 seconds",
+        "timeout": "5 seconds",
+        "successCodes": [
+          200
+        ]
+      },
+      "metrics": {
+        "endpoint": "/metrics",
+        "format": "Prometheus",
+        "metrics": [
+          "websocket_connections_total",
+          "messages_sent_total",
+          "files_uploaded_total",
+          "voice_transcriptions_completed",
+          "message_latency_ms",
+          "database_connection_pool_active"
+        ]
+      },
+      "logging": {
+        "level": "info",
+        "format": "JSON",
+        "destinations": [
+          "stdout",
+          "file",
+          "external logging service"
+        ],
+        "retention": "30 days"
+      },
+      "alerting": {
+        "triggers": [
+          "WebSocket connection count > 9,000",
+          "Database connection pool exhausted",
+          "Redis connection failure",
+          "File upload failures > 5%",
+          "Message latency > 1 second"
+        ]
+      }
+    },
+    "security": {
+      "authentication": {
+        "method": "JWT",
+        "tokenLocation": "HTTP-only cookie or Authorization header",
+        "tokenExpiry": "7 days",
+        "refreshToken": "Optional, recommended for long-lived sessions"
+      },
+      "authorization": {
+        "method": "Role-based (staff/participant)",
+        "enforcement": "Middleware + database-level checks"
+      },
+      "encryption": {
+        "inTransit": "TLS 1.2+ for all HTTPS and WSS connections",
+        "atRest": "Database encryption (if supported by provider), object storage SSE"
+      },
+      "cors": {
+        "enabled": true,
+        "allowedOrigins": [
+          "https://your-frontend-domain.com"
+        ],
+        "allowedMethods": [
+          "GET",
+          "POST",
+          "PUT",
+          "DELETE"
+        ],
+        "allowCredentials": true
+      },
+      "rateLimiting": {
+        "enabled": true,
+        "limits": [
+          {
+            "endpoint": "POST /api/v1/chat/messages",
+            "limit": "100 requests per minute per user"
+          },
+          {
+            "endpoint": "POST /api/v1/chat/files/upload",
+            "limit": "20 uploads per hour per user"
+          },
+          {
+            "endpoint": "WebSocket connection",
+            "limit": "5 connections per user"
+          }
+        ]
+      },
+      "fileUploadSecurity": {
+        "maxFileSize": "100 MB per file",
+        "allowedMimeTypes": [
+          "image/*",
+          "video/*",
+          "audio/*",
+          "application/pdf",
+          "application/msword",
+          "text/*"
+        ],
+        "virusScanning": "Recommended (ClamAV or cloud service)",
+        "fileValidation": "Check magic bytes, not just extension"
+      }
+    },
+    "dependencies": {
+      "external": [
+        {
+          "name": "Groq API",
+          "purpose": "Voice message transcription (Whisper)",
+          "endpoint": "https://api.groq.com/openai/v1/audio/transcriptions",
+          "authentication": "API Key",
+          "rateLimit": "Check Groq API limits",
+          "fallback": "Queue transcriptions if API unavailable"
+        },
+        {
+          "name": "Translation Service",
+          "purpose": "Multi-language message translation",
+          "endpoint": "Your translation service URL",
+          "authentication": "API Key or JWT",
+          "rateLimit": "Depends on provider"
+        },
+        {
+          "name": "AI Summarization Service",
+          "purpose": "Conversation summarization",
+          "endpoint": "Your AI service URL",
+          "authentication": "API Key",
+          "rateLimit": "Depends on provider"
+        },
+        {
+          "name": "Notification Service",
+          "purpose": "Send notifications for unread messages (optional)",
+          "integration": "Feature Bus event subscription"
+        }
+      ],
+      "internal": [
+        {
+          "name": "Authentication Service",
+          "purpose": "JWT token validation",
+          "integration": "Shared JWT secret or public key"
+        },
+        {
+          "name": "User Service",
+          "purpose": "User profile data",
+          "integration": "Feature Bus or HTTP API"
+        },
+        {
+          "name": "Activity Logging Service",
+          "purpose": "Audit trail of chat actions",
+          "integration": "Feature Bus event publishing"
+        }
+      ]
+    },
+    "deployment": {
+      "containerization": {
+        "dockerfile": "Provided in service root",
+        "baseImage": "node:20-alpine",
+        "ports": [
+          3000,
+          3001
+        ],
+        "volumes": [
+          "/app/uploads (if local storage used)"
+        ],
+        "healthCheck": "curl -f http://localhost:3000/health || exit 1"
+      },
+      "orchestration": {
+        "kubernetes": {
+          "deployment": "Rolling update strategy",
+          "replicas": "Minimum 2 for high availability",
+          "service": "ClusterIP with Ingress for HTTP/WS",
+          "configMap": "For environment variables",
+          "secrets": "For sensitive credentials (JWT_SECRET, API keys)",
+          "persistentVolume": "Not required (stateless service)"
+        },
+        "docker-compose": {
+          "provided": true,
+          "services": [
+            "chat-service",
+            "postgres",
+            "redis",
+            "minio"
+          ]
+        }
+      },
+      "cicd": {
+        "buildSteps": [
+          "npm install",
+          "npm run build",
+          "docker build"
+        ],
+        "testSteps": [
+          "npm test",
+          "integration tests"
+        ],
+        "deploySteps": [
+          "docker push",
+          "kubectl apply or helm upgrade"
+        ]
+      }
+    },
+    "scalability": {
+      "horizontalScaling": {
+        "supported": true,
+        "mechanism": "Add more service instances behind load balancer",
+        "stateManagement": "Redis for WebSocket connection state sharing",
+        "sessionAffinity": "Required for WebSocket (sticky sessions or Redis adapter)"
+      },
+      "verticalScaling": {
+        "supported": true,
+        "cpuIntensive": "Voice transcription, AI summarization",
+        "memoryIntensive": "High concurrent WebSocket connections"
+      },
+      "performance": {
+        "expectedThroughput": "1,000 messages per second per instance",
+        "expectedLatency": "< 100ms for message delivery (WebSocket)",
+        "concurrentUsers": "10,000 WebSocket connections per instance"
+      }
+    },
+    "disasterRecovery": {
+      "backupStrategy": {
+        "database": "Daily automated backups with 30-day retention",
+        "objectStorage": "Cross-region replication (if critical)",
+        "redis": "RDB snapshots + AOF log"
+      },
+      "recoveryTimeObjective": "< 1 hour",
+      "recoveryPointObjective": "< 15 minutes",
+      "failoverStrategy": "Multi-region deployment with DNS failover"
+    }
+  },
+  "costEstimation": {
+    "monthly": {
+      "compute": "$100-300 (2-4 instances)",
+      "database": "$50-150 (PostgreSQL)",
+      "cache": "$30-80 (Redis)",
+      "storage": "$20-100 (depends on file volume)",
+      "bandwidth": "$50-200 (depends on usage)",
+      "externalAPIs": "$50-200 (Groq, translation, AI)",
+      "total": "$300-1,030 per month"
+    },
+    "scaling": "Costs increase linearly with user base and file storage"
+  },
+  "title": "Chat Messaging Service Infrastructure",
+  "service": "chat-messaging-service"
+}

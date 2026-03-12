@@ -1,0 +1,426 @@
+{
+  "featureId": "activity-logging",
+  "name": "Activity Logging & Audit Service Infrastructure Contract",
+  "version": "1.0.0",
+  "description": "Infrastructure requirements and deployment configuration for activity logging service",
+  "runtime": {
+    "platform": "Node.js",
+    "minVersion": "18.0.0",
+    "recommendedVersion": "20.x LTS",
+    "packageManager": "npm"
+  },
+  "compute": {
+    "cpu": {
+      "min": "0.5 vCPU",
+      "recommended": "2 vCPU",
+      "scaling": "Horizontal scaling based on write throughput"
+    },
+    "memory": {
+      "min": "512 MB",
+      "recommended": "2 GB",
+      "maxHeap": "1.5 GB"
+    },
+    "storage": {
+      "ephemeral": "1 GB for logs and temp files",
+      "persistent": "None required (database-backed)"
+    }
+  },
+  "database": {
+    "type": "PostgreSQL",
+    "minVersion": "14.0",
+    "recommendedVersion": "15.x or 16.x",
+    "extensions": [
+      "uuid-ossp",
+      "pg_trgm"
+    ],
+    "sizing": {
+      "connections": {
+        "min": 10,
+        "recommended": 25,
+        "max": 100,
+        "pooling": "Required (PgBouncer recommended)"
+      },
+      "storage": {
+        "baseSize": "10 GB",
+        "growthRate": "~100 MB per 100,000 logs",
+        "retention": "Plan for 7 years = ~25 TB for high-volume systems",
+        "archiving": "Cold storage after 90 days recommended"
+      },
+      "performance": {
+        "iops": "Min 3000 IOPS for write-heavy workload",
+        "type": "SSD required (NVMe preferred)",
+        "backups": "Continuous or daily"
+      }
+    },
+    "replication": {
+      "enabled": true,
+      "strategy": "Streaming replication",
+      "readReplicas": "1-2 for analytics queries",
+      "description": "Separate read/write workloads"
+    }
+  },
+  "cache": {
+    "required": false,
+    "optional": {
+      "type": "Redis",
+      "purpose": "Cache activity type lists and statistics",
+      "size": "256 MB",
+      "ttl": "5 minutes for statistics, 1 hour for activity types"
+    }
+  },
+  "messageBus": {
+    "required": true,
+    "type": "RabbitMQ or Redis Pub/Sub",
+    "purpose": "Feature Bus integration for event-driven logging",
+    "queues": [
+      {
+        "name": "audit-events",
+        "type": "fanout",
+        "durable": true,
+        "purpose": "Publish audit events to other services"
+      },
+      {
+        "name": "incoming-events",
+        "type": "topic",
+        "durable": true,
+        "routing": "*.*",
+        "purpose": "Subscribe to all events from other services"
+      }
+    ],
+    "sizing": {
+      "throughput": "10,000 events/second",
+      "latency": "<50ms p99",
+      "retention": "24 hours"
+    }
+  },
+  "networking": {
+    "inbound": {
+      "ports": [
+        {
+          "port": 3000,
+          "protocol": "HTTP",
+          "purpose": "API endpoints"
+        }
+      ],
+      "loadBalancing": {
+        "required": true,
+        "type": "Application Load Balancer",
+        "healthCheck": "/api/v1/health",
+        "healthCheckInterval": "30s"
+      }
+    },
+    "outbound": {
+      "required": [
+        {
+          "destination": "PostgreSQL database",
+          "port": 5432,
+          "protocol": "TCP"
+        },
+        {
+          "destination": "Feature Bus (RabbitMQ)",
+          "port": 5672,
+          "protocol": "AMQP"
+        },
+        {
+          "destination": "IP Geolocation API",
+          "port": 443,
+          "protocol": "HTTPS",
+          "endpoint": "http://ip-api.com",
+          "optional": true
+        }
+      ]
+    },
+    "security": {
+      "tls": {
+        "required": true,
+        "minVersion": "TLS 1.2",
+        "certificates": "Valid SSL/TLS certificate"
+      },
+      "firewall": {
+        "inbound": "Restrict to load balancer only",
+        "outbound": "Allow database, message bus, and geolocation API"
+      }
+    }
+  },
+  "secrets": {
+    "required": [
+      {
+        "name": "DATABASE_URL",
+        "description": "PostgreSQL connection string",
+        "format": "postgresql://user:password@host:port/database",
+        "rotation": "Every 90 days"
+      },
+      {
+        "name": "JWT_SECRET",
+        "description": "JWT signing secret for authentication",
+        "format": "Base64 string, min 256 bits",
+        "rotation": "Every 180 days"
+      }
+    ],
+    "optional": [
+      {
+        "name": "GEOLOCATION_API_KEY",
+        "description": "API key for premium geolocation service",
+        "format": "String",
+        "rotation": "Per provider policy"
+      },
+      {
+        "name": "ENCRYPTION_KEY",
+        "description": "Key for encrypting PII fields",
+        "format": "AES-256 key",
+        "rotation": "Every 90 days"
+      }
+    ],
+    "management": {
+      "storage": "AWS Secrets Manager, HashiCorp Vault, or Azure Key Vault",
+      "accessControl": "Service principal only",
+      "auditLogging": "All secret access must be logged"
+    }
+  },
+  "monitoring": {
+    "healthChecks": {
+      "endpoint": "/api/v1/health",
+      "interval": "30s",
+      "timeout": "5s",
+      "checks": [
+        "Database connectivity",
+        "Feature Bus connectivity",
+        "Disk space availability"
+      ]
+    },
+    "metrics": {
+      "system": [
+        "CPU utilization",
+        "Memory utilization",
+        "Network I/O",
+        "Disk I/O"
+      ],
+      "application": [
+        "Activities logged per minute",
+        "API request rate",
+        "API response time (p50, p95, p99)",
+        "Database query time",
+        "Event processing latency",
+        "Failed log attempts",
+        "Geolocation cache hit rate"
+      ],
+      "business": [
+        "Total activities logged (daily)",
+        "Unique actors (daily)",
+        "Activities by type",
+        "High-risk activities detected",
+        "Geographic distribution"
+      ],
+      "export": {
+        "format": "Prometheus",
+        "endpoint": "/api/v1/metrics",
+        "scrapeInterval": "15s"
+      }
+    },
+    "logging": {
+      "level": "info (production), debug (development)",
+      "format": "JSON structured logs",
+      "destination": [
+        "stdout (container logs)",
+        "CloudWatch/Stackdriver/Azure Monitor",
+        "Centralized log aggregation (e.g., ELK, Splunk)"
+      ],
+      "retention": "30 days in hot storage, 1 year in cold storage"
+    },
+    "alerts": [
+      {
+        "name": "High API Error Rate",
+        "condition": "Error rate > 5% over 5 minutes",
+        "severity": "warning",
+        "channels": [
+          "email",
+          "slack"
+        ]
+      },
+      {
+        "name": "Database Connection Pool Exhausted",
+        "condition": "Available connections < 2",
+        "severity": "critical",
+        "channels": [
+          "pagerduty",
+          "email"
+        ]
+      },
+      {
+        "name": "Event Processing Lag",
+        "condition": "Message queue depth > 10,000",
+        "severity": "warning",
+        "channels": [
+          "email"
+        ]
+      },
+      {
+        "name": "High-Risk Activity Detected",
+        "condition": "Any audit.high_risk_activity event",
+        "severity": "high",
+        "channels": [
+          "pagerduty",
+          "security-team-slack"
+        ]
+      },
+      {
+        "name": "Geolocation API Failure",
+        "condition": "Geolocation failure rate > 50% over 10 minutes",
+        "severity": "warning",
+        "channels": [
+          "email"
+        ]
+      }
+    ],
+    "tracing": {
+      "enabled": true,
+      "provider": "OpenTelemetry",
+      "samplingRate": "10% in production, 100% in development",
+      "exporters": [
+        "Jaeger",
+        "Zipkin",
+        "AWS X-Ray"
+      ]
+    }
+  },
+  "scaling": {
+    "horizontal": {
+      "enabled": true,
+      "minReplicas": 2,
+      "maxReplicas": 10,
+      "metrics": [
+        {
+          "type": "CPU",
+          "targetUtilization": "70%"
+        },
+        {
+          "type": "Custom",
+          "metric": "events_per_second",
+          "targetValue": 5000
+        }
+      ],
+      "cooldown": {
+        "scaleUp": "60s",
+        "scaleDown": "300s"
+      }
+    },
+    "vertical": {
+      "enabled": false,
+      "description": "Prefer horizontal scaling for better availability"
+    }
+  },
+  "deployment": {
+    "strategy": {
+      "type": "Rolling Update",
+      "maxUnavailable": "25%",
+      "maxSurge": "25%"
+    },
+    "readinessProbe": {
+      "httpGet": "/api/v1/health",
+      "initialDelaySeconds": 10,
+      "periodSeconds": 5,
+      "timeoutSeconds": 3,
+      "successThreshold": 1,
+      "failureThreshold": 3
+    },
+    "livenessProbe": {
+      "httpGet": "/api/v1/health",
+      "initialDelaySeconds": 30,
+      "periodSeconds": 10,
+      "timeoutSeconds": 5,
+      "failureThreshold": 3
+    },
+    "gracefulShutdown": {
+      "enabled": true,
+      "timeoutSeconds": 30,
+      "steps": [
+        "Stop accepting new requests",
+        "Finish processing in-flight requests",
+        "Flush pending events to message bus",
+        "Close database connections",
+        "Exit process"
+      ]
+    }
+  },
+  "backup": {
+    "database": {
+      "frequency": "Daily",
+      "retention": "30 days point-in-time recovery",
+      "archival": "Monthly snapshots retained for 7 years",
+      "testing": "Quarterly restore validation"
+    },
+    "configuration": {
+      "method": "Version controlled (Git)",
+      "encryption": "Secrets encrypted at rest"
+    }
+  },
+  "disaster_recovery": {
+    "rto": "1 hour (Recovery Time Objective)",
+    "rpo": "5 minutes (Recovery Point Objective)",
+    "strategy": "Multi-region replication for database, stateless application layer",
+    "failover": "Automatic DNS failover to secondary region"
+  },
+  "compliance": {
+    "standards": [
+      "SOC 2 Type II",
+      "GDPR",
+      "HIPAA (if healthcare data)",
+      "PCI DSS (if payment data)"
+    ],
+    "dataResidency": {
+      "configurable": true,
+      "description": "Deploy in specific regions for data sovereignty"
+    },
+    "auditLogs": {
+      "retention": "7 years minimum",
+      "immutability": "Write-once, read-many storage",
+      "encryption": "AES-256 at rest"
+    }
+  },
+  "cost": {
+    "estimatedMonthly": {
+      "low": "$200-500 (low volume: <1M events/month)",
+      "medium": "$500-2000 (medium volume: 1-10M events/month)",
+      "high": "$2000-10000 (high volume: >10M events/month)"
+    },
+    "breakdown": [
+      "Compute: 30-40%",
+      "Database: 40-50%",
+      "Network: 5-10%",
+      "Message Bus: 5-10%",
+      "Storage: 5-10%"
+    ],
+    "optimization": [
+      "Use read replicas for analytics",
+      "Archive old logs to cold storage",
+      "Implement database partitioning for high volume",
+      "Use spot/preemptible instances for non-critical replicas"
+    ]
+  },
+  "environmentVariables": {
+    "required": [
+      "NODE_ENV",
+      "PORT",
+      "DATABASE_URL",
+      "JWT_SECRET",
+      "FEATURE_BUS_URL"
+    ],
+    "optional": [
+      "ENABLE_ACTIVITY_LOGGING",
+      "ENABLE_IP_TRACKING",
+      "ENABLE_USER_AGENT_TRACKING",
+      "ENABLE_GEOLOCATION",
+      "GEOLOCATION_API_KEY",
+      "ACTIVITY_LOG_RETENTION_DAYS",
+      "AUTO_ARCHIVE_OLD_LOGS",
+      "ACTIVITY_LOG_MAX_RESULTS",
+      "ACTIVITY_LOG_DEFAULT_PAGE_SIZE",
+      "LOG_LEVEL",
+      "REDIS_URL"
+    ]
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Activity Logging Service Infrastructure",
+  "service": "activity-logging-service",
+  "infrastructure": {}
+}

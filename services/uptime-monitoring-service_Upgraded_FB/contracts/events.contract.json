@@ -1,0 +1,25 @@
+{
+  "featureId": "uptime-monitoring-service",
+  "name": "Uptime_Monitoring_Service",
+  "version": "1.0.0",
+  "description": "Events published and subscribed by Uptime_Monitoring_Service",
+  "publishes": [
+    {
+      "eventType": "perform_checks",
+      "description": "Published: perform_checks",
+      "payload": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "eventType": "send_monitor_notification",
+      "description": "Published: send_monitor_notification",
+      "payload": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ],
+  "subscribes": []
+}

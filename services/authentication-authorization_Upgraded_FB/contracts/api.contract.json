@@ -1,0 +1,479 @@
+{
+  "featureId": "authentication-authorization",
+  "name": "Authentication & Authorization Service API Contract",
+  "version": "0.3.0",
+  "description": "Comprehensive authentication service with OAuth providers, magic links, password management, and workspace-level authentication",
+  "basePath": "/api/authentication-authorization",
+  "authentication": {
+    "required": true,
+    "type": "JWT",
+    "header": "Authorization: Bearer <token>"
+  },
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/auth/login",
+      "operationId": "login",
+      "summary": "Authenticate user with email/password",
+      "description": "Authenticate user with email/password and generate JWT tokens",
+      "requestBody": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "password": { "type": "string" }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Login successful with JWT tokens",
+          "body": {
+            "message": "string",
+            "user": {
+              "id": "uuid",
+              "email": "string",
+              "name": "string",
+              "role_id": "number"
+            }
+          },
+          "cookies": {
+            "accessToken": "JWT token (1 hour expiry)",
+            "refreshToken": "JWT refresh token (7 day expiry)",
+            "sessionId": "Redis session identifier"
+          }
+        },
+        "401": { "description": "Invalid credentials or inactive account" }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/logout",
+      "operationId": "logout",
+      "summary": "Logout user",
+      "description": "Logout user and invalidate tokens",
+      "responses": {
+        "200": {
+          "description": "Logout successful",
+          "body": { "message": "string", "success": "boolean" }
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/refresh",
+      "operationId": "refreshToken",
+      "summary": "Refresh access token",
+      "description": "Refresh access token using refresh token",
+      "responses": {
+        "200": {
+          "description": "New access token generated",
+          "body": { "success": "boolean" }
+        },
+        "401": { "description": "Invalid or expired refresh token" }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/forgot-password",
+      "operationId": "forgotPassword",
+      "summary": "Request password reset",
+      "description": "Initiate password reset flow by sending reset email",
+      "requestBody": {
+        "type": "object",
+        "required": ["email"],
+        "properties": {
+          "email": { "type": "string", "format": "email" }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Reset email sent (always success for security)",
+          "body": { "message": "string", "success": "boolean" }
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/reset-password",
+      "operationId": "resetPassword",
+      "summary": "Reset password",
+      "description": "Reset password using reset token",
+      "requestBody": {
+        "type": "object",
+        "required": ["token", "password"],
+        "properties": {
+          "token": { "type": "string" },
+          "password": { "type": "string", "minLength": 8 }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Password reset successful",
+          "body": { "message": "string", "success": "boolean" }
+        },
+        "400": { "description": "Invalid or expired token" }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/auth/change-password",
+      "operationId": "changePassword",
+      "summary": "Change password",
+      "description": "Change password for authenticated user",
+      "authentication": "required",
+      "requestBody": {
+        "type": "object",
+        "required": ["oldPassword", "newPassword"],
+        "properties": {
+          "oldPassword": { "type": "string" },
+          "newPassword": { "type": "string", "minLength": 8 }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Password changed successfully",
+          "body": { "message": "string", "success": "boolean" }
+        },
+        "400": { "description": "Invalid old password or password validation failed" },
+        "401": { "description": "Unauthorized" }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/auth/me",
+      "operationId": "getCurrentUser",
+      "summary": "Get current user",
+      "description": "Get current authenticated user information",
+      "authentication": "required",
+      "responses": {
+        "200": {
+          "description": "Current user data",
+          "body": {
+            "id": "uuid",
+            "email": "string",
+            "name": "string",
+            "role_id": "number"
+          }
+        },
+        "401": { "description": "Unauthorized" }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/magic-generate",
+      "operationId": "generateMagicLink",
+      "summary": "Generate magic sign-in link",
+      "description": "Generate magic authentication link for passwordless login",
+      "requestBody": {
+        "type": "object",
+        "required": ["email"],
+        "properties": {
+          "email": { "type": "string", "format": "email" }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Magic link generated and sent",
+          "body": { "message": "string", "success": "boolean" }
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/magic-sign-in",
+      "operationId": "magicSignIn",
+      "summary": "Sign in with magic link",
+      "description": "Authenticate using magic link token",
+      "requestBody": {
+        "type": "object",
+        "required": ["token"],
+        "properties": {
+          "token": { "type": "string" }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Magic sign-in successful",
+          "body": {
+            "message": "string",
+            "user": { "id": "uuid", "email": "string", "name": "string" }
+          }
+        },
+        "400": { "description": "Invalid or expired magic token" }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/magic-sign-up",
+      "operationId": "magicSignUp",
+      "summary": "Sign up with magic link",
+      "description": "Register new user using magic link",
+      "requestBody": {
+        "type": "object",
+        "required": ["email", "name"],
+        "properties": {
+          "email": { "type": "string", "format": "email" },
+          "name": { "type": "string" }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Magic sign-up link sent",
+          "body": { "message": "string", "success": "boolean" }
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/google",
+      "operationId": "googleAuth",
+      "summary": "Google OAuth initiation",
+      "description": "Initiate Google OAuth authentication flow",
+      "responses": {
+        "302": { "description": "Redirect to Google OAuth" }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/google/callback",
+      "operationId": "googleCallback",
+      "summary": "Google OAuth callback",
+      "description": "Handle Google OAuth callback and create session",
+      "queryParameters": {
+        "code": { "type": "string", "description": "Authorization code from Google" },
+        "state": { "type": "string", "description": "CSRF state token" }
+      },
+      "responses": {
+        "200": {
+          "description": "Google authentication successful",
+          "body": { "message": "string", "user": { "id": "uuid", "email": "string", "name": "string" } }
+        },
+        "400": { "description": "Invalid authorization code" }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/github",
+      "operationId": "githubAuth",
+      "summary": "GitHub OAuth initiation",
+      "description": "Initiate GitHub OAuth authentication flow",
+      "responses": {
+        "302": { "description": "Redirect to GitHub OAuth" }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/github/callback",
+      "operationId": "githubCallback",
+      "summary": "GitHub OAuth callback",
+      "description": "Handle GitHub OAuth callback and create session",
+      "queryParameters": {
+        "code": { "type": "string", "description": "Authorization code from GitHub" },
+        "state": { "type": "string", "description": "CSRF state token" }
+      },
+      "responses": {
+        "200": {
+          "description": "GitHub authentication successful",
+          "body": { "message": "string", "user": { "id": "uuid", "email": "string", "name": "string" } }
+        },
+        "400": { "description": "Invalid authorization code" }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/gitlab",
+      "operationId": "gitlabAuth",
+      "summary": "GitLab OAuth initiation",
+      "description": "Initiate GitLab OAuth authentication flow",
+      "responses": {
+        "302": { "description": "Redirect to GitLab OAuth" }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/gitlab/callback",
+      "operationId": "gitlabCallback",
+      "summary": "GitLab OAuth callback",
+      "description": "Handle GitLab OAuth callback and create session",
+      "queryParameters": {
+        "code": { "type": "string", "description": "Authorization code from GitLab" },
+        "state": { "type": "string", "description": "CSRF state token" }
+      },
+      "responses": {
+        "200": {
+          "description": "GitLab authentication successful",
+          "body": { "message": "string", "user": { "id": "uuid", "email": "string", "name": "string" } }
+        },
+        "400": { "description": "Invalid authorization code" }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/gitea",
+      "operationId": "giteaAuth",
+      "summary": "Gitea OAuth initiation",
+      "description": "Initiate Gitea OAuth authentication flow",
+      "responses": {
+        "302": { "description": "Redirect to Gitea OAuth" }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/gitea/callback",
+      "operationId": "giteaCallback",
+      "summary": "Gitea OAuth callback",
+      "description": "Handle Gitea OAuth callback and create session",
+      "queryParameters": {
+        "code": { "type": "string", "description": "Authorization code from Gitea" },
+        "state": { "type": "string", "description": "CSRF state token" }
+      },
+      "responses": {
+        "200": {
+          "description": "Gitea authentication successful",
+          "body": { "message": "string", "user": { "id": "uuid", "email": "string", "name": "string" } }
+        },
+        "400": { "description": "Invalid authorization code" }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/email-check",
+      "operationId": "checkEmail",
+      "summary": "Check email availability",
+      "description": "Check if email is available for registration",
+      "requestBody": {
+        "type": "object",
+        "required": ["email"],
+        "properties": {
+          "email": { "type": "string", "format": "email" }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Email availability status",
+          "body": { "available": "boolean", "message": "string" }
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/get-csrf-token",
+      "operationId": "getCSRFToken",
+      "summary": "Get CSRF token",
+      "description": "Retrieve CSRF token for form submissions",
+      "responses": {
+        "200": {
+          "description": "CSRF token retrieved",
+          "body": { "csrfToken": "string" }
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/permissions/check",
+      "operationId": "checkPermission",
+      "summary": "Check permission",
+      "description": "Check if user has specific permission",
+      "authentication": "required",
+      "requestBody": {
+        "type": "object",
+        "required": ["resource", "action"],
+        "properties": {
+          "resource": { "type": "string" },
+          "action": { "type": "string" }
+        }
+      },
+      "responses": {
+        "200": {
+          "description": "Permission check result",
+          "body": {
+            "hasPermission": "boolean",
+            "resource": "string",
+            "action": "string"
+          }
+        },
+        "401": { "description": "Unauthorized" }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/permissions/me",
+      "operationId": "getMyPermissions",
+      "summary": "Get user permissions",
+      "description": "Get all permissions for current user",
+      "authentication": "required",
+      "responses": {
+        "200": {
+          "description": "User permissions list",
+          "body": {
+            "permissions": [
+              {
+                "resource": "string",
+                "action": "string",
+                "granted": "boolean"
+              }
+            ],
+            "userId": "uuid",
+            "roleId": "number"
+          }
+        },
+        "401": { "description": "Unauthorized" }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/permissions/matrix-roles",
+      "operationId": "getPermissionMatrix",
+      "summary": "Get permission matrix",
+      "description": "Get permission matrix for all roles",
+      "authentication": "required",
+      "responses": {
+        "200": {
+          "description": "Permission matrix",
+          "body": { "matrix": "array" }
+        },
+        "401": { "description": "Unauthorized" }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/roles",
+      "operationId": "getRoles",
+      "summary": "Get all roles",
+      "description": "Get all available roles",
+      "authentication": "required",
+      "responses": {
+        "200": {
+          "description": "List of roles",
+          "body": {
+            "roles": [
+              {
+                "id": "number",
+                "role": "string",
+                "description": "string"
+              }
+            ]
+          }
+        },
+        "401": { "description": "Unauthorized" }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "operationId": "healthCheck",
+      "summary": "Health check",
+      "description": "Health check endpoint",
+      "responses": {
+        "200": {
+          "description": "Service is healthy",
+          "body": {
+            "status": "ok",
+            "service": "authentication-authorization",
+            "timestamp": "string"
+          }
+        }
+      }
+    }
+  ]
+}

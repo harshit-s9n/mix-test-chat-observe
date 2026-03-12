@@ -1,0 +1,179 @@
+import express from 'express';
+import http from 'http';
+import dotenv from 'dotenv';
+import { initializeFeatureBus, disconnectFeatureBus, subscribeToEvent } from './lib/featureBus';
+import { CONSUMED_EVENTS } from './events';
+
+dotenv.config();
+
+const app = express();
+const httpServer = http.createServer(app);
+const PORT = process.env.PORT || 3000;
+const WS_PORT = process.env.WEBSOCKET_PORT || 3001;
+
+// Middleware
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+
+// CORS
+if (process.env.CORS_ENABLED === 'true') {
+  const cors = require('cors');
+  app.use(cors({
+    origin: process.env.CORS_ORIGIN || '*',
+    credentials: true,
+  }));
+}
+
+// TODO: Import and mount route handlers
+// Example from EXTRACTION_SUMMARY.md:
+//
+// import messagesRouter from './routes/messages';
+// import channelsRouter from './routes/channels';
+// import filesRouter from './routes/files';
+// import resumableUploadsRouter from './routes/resumableUploads';
+// import reactionsRouter from './routes/reactions';
+// import presenceRouter from './routes/presence';
+// import conversationsRouter from './routes/conversations';
+// import searchRouter from './routes/search';
+// import summarizeRouter from './routes/summarize';
+// import preferencesRouter from './routes/preferences';
+//
+// app.use('/api/v1/chat/messages', messagesRouter);
+// app.use('/api/v1/chat/channels', channelsRouter);
+// app.use('/api/v1/chat/files', filesRouter);
+// app.use('/api/v1/chat/resumable-uploads', resumableUploadsRouter);
+// app.use('/api/v1/chat/reactions', reactionsRouter);
+// app.use('/api/v1/chat/presence', presenceRouter);
+// app.use('/api/v1/chat/conversations', conversationsRouter);
+// app.use('/api/v1/chat/search', searchRouter);
+// app.use('/api/v1/chat/summarize', summarizeRouter);
+// app.use('/api/v1/chat/preferences', preferencesRouter);
+
+// TODO: Initialize WebSocket Server
+// Example from EXTRACTION_SUMMARY.md:
+//
+// import { setupWebSocket } from './websocket';
+// const chatWsServer = setupWebSocket(httpServer);
+
+// Health check
+app.get('/health', (req, res) => {
+  res.json({
+    status: 'healthy',
+    service: 'chat-messaging',
+    version: '1.0.0',
+    timestamp: new Date().toISOString(),
+  });
+});
+
+/**
+ * Setup Feature Bus event subscriptions
+ */
+async function setupEventSubscriptions() {
+  // Subscribe to auth events for presence management
+  await subscribeToEvent(CONSUMED_EVENTS.USER_LOGGED_IN, async (event) => {
+    console.log('[Event] User logged in:', event.payload);
+    const { userId, userType } = event.payload;
+
+    // TODO: Update user presence to 'online'
+    // await prisma.user_presence.upsert({
+    //   where: { user_id_user_type: { user_id: userId, user_type: userType } },
+    //   create: { user_id: userId, user_type: userType, status: 'online', last_seen_at: new Date() },
+    //   update: { status: 'online', last_seen_at: new Date() },
+    // });
+  });
+
+  await subscribeToEvent(CONSUMED_EVENTS.USER_LOGGED_OUT, async (event) => {
+    console.log('[Event] User logged out:', event.payload);
+    const { userId, userType } = event.payload;
+
+    // TODO: Update user presence to 'offline'
+    // await prisma.user_presence.update({
+    //   where: { user_id_user_type: { user_id: userId, user_type: userType } },
+    //   data: { status: 'offline', last_seen_at: new Date() },
+    // });
+  });
+
+  // Subscribe to user creation for GENERAL_CHAT channel
+  await subscribeToEvent(CONSUMED_EVENTS.USER_CREATED, async (event) => {
+    console.log('[Event] User created:', event.payload);
+    const { userId, userType, userName } = event.payload;
+
+    // TODO: Create GENERAL_CHAT channel for this user
+    // await prisma.channel.create({
+    //   data: {
+    //     name: `${userName}'s General Chat`,
+    //     channel_type: 'private',
+    //     channel_category: 'GENERAL_CHAT',
+    //     linked_user_id: userId,
+    //     created_by: userId,
+    //     created_by_type: userType,
+    //   },
+    // });
+  });
+
+  // Subscribe to project creation for PROJECT channels
+  await subscribeToEvent(CONSUMED_EVENTS.PROJECT_CREATED, async (event) => {
+    console.log('[Event] Project created:', event.payload);
+    const { projectId, projectName, userId, assignedStaffId } = event.payload;
+
+    // TODO: Create PROJECT_EXTERNAL and PROJECT_INTERNAL channels
+    // await createProjectChannels(projectId, projectName, userId, assignedStaffId);
+  });
+
+  await subscribeToEvent(CONSUMED_EVENTS.PROJECT_STAFF_ASSIGNED, async (event) => {
+    console.log('[Event] Staff assigned to project:', event.payload);
+    const { projectId, staffId } = event.payload;
+
+    // TODO: Add staff to project channels
+    // await addStaffToProjectChannels(projectId, staffId);
+  });
+
+  console.log('[Feature Bus] Event subscriptions setup complete');
+}
+
+/**
+ * Start the service
+ */
+async function start() {
+  try {
+    // Initialize Feature Bus
+    await initializeFeatureBus();
+
+    // Setup event subscriptions
+    await setupEventSubscriptions();
+
+    // Start HTTP server
+    httpServer.listen(PORT, () => {
+      console.log(`[Server] Chat & Messaging Service (HTTP) listening on port ${PORT}`);
+      console.log(`[Server] Health check: http://localhost:${PORT}/health`);
+      console.log(`[Server] WebSocket available at ws://localhost:${WS_PORT}/api/ws/chat`);
+      console.log('[Server] Note: WebSocket server needs to be implemented (see EXTRACTION_SUMMARY.md)');
+    });
+
+    // Graceful shutdown
+    const shutdown = async (signal: string) => {
+      console.log(`[Server] Received ${signal}, shutting down gracefully...`);
+
+      httpServer.close(() => {
+        console.log('[Server] HTTP server closed');
+      });
+
+      // TODO: Close WebSocket server
+      // chatWsServer.close();
+
+      await disconnectFeatureBus();
+
+      console.log('[Server] Shutdown complete');
+      process.exit(0);
+    };
+
+    process.on('SIGTERM', () => shutdown('SIGTERM'));
+    process.on('SIGINT', () => shutdown('SIGINT'));
+  } catch (error) {
+    console.error('[Server] Failed to start:', error);
+    process.exit(1);
+  }
+}
+
+// Start the service
+start();

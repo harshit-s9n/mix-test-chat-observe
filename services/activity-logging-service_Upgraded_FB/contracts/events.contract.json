@@ -1,0 +1,215 @@
+{
+  "featureId": "activity-logging",
+  "name": "Activity Logging & Audit Service Events Contract",
+  "version": "1.0.0",
+  "description": "Feature Bus events for activity logging and audit trail",
+  "eventBus": {
+    "type": "RabbitMQ",
+    "clientId": "activity-logging",
+    "exchanges": {
+      "published": "audit-events",
+      "subscribed": [
+        "*"
+      ]
+    }
+  },
+  "publishedEvents": [
+    {
+      "eventName": "audit.activity_logged",
+      "description": "When an activity is successfully logged",
+      "priority": "low",
+      "payload": {
+        "logId": "uuid",
+        "activityType": "string",
+        "actorId": "uuid (optional)",
+        "externalActorId": "uuid (optional)",
+        "actorType": "enum: internal | external",
+        "contextId": "uuid (optional)",
+        "description": "string",
+        "timestamp": "ISO 8601 timestamp",
+        "ipAddress": "string (optional)",
+        "location": {
+          "city": "string (optional)",
+          "country": "string (optional)",
+          "countryCode": "string (optional)"
+        }
+      }
+    },
+    {
+      "eventName": "audit.high_risk_activity",
+      "description": "When a high-risk or suspicious activity is detected",
+      "priority": "high",
+      "payload": {
+        "logId": "uuid",
+        "activityType": "string",
+        "actorId": "uuid (optional)",
+        "actorType": "enum: internal | external",
+        "riskLevel": "enum: medium | high | critical",
+        "reason": "string",
+        "timestamp": "ISO 8601 timestamp",
+        "ipAddress": "string (optional)",
+        "metadata": "object (optional)"
+      }
+    },
+    {
+      "eventName": "audit.anomaly_detected",
+      "description": "When an unusual pattern is detected in activity logs",
+      "priority": "medium",
+      "payload": {
+        "anomalyType": "string",
+        "actorId": "uuid",
+        "actorType": "enum: internal | external",
+        "description": "string",
+        "timestamp": "ISO 8601 timestamp",
+        "affectedActivities": "array of log IDs"
+      }
+    },
+    {
+      "eventName": "audit.threshold_exceeded",
+      "description": "When an activity threshold is exceeded (e.g., too many login attempts)",
+      "priority": "high",
+      "payload": {
+        "thresholdType": "string",
+        "actorId": "uuid",
+        "actorType": "enum: internal | external",
+        "currentCount": "integer",
+        "threshold": "integer",
+        "timeWindow": "string",
+        "timestamp": "ISO 8601 timestamp"
+      }
+    }
+  ],
+  "subscribedEvents": [
+    {
+      "eventName": "*",
+      "source": "*",
+      "handler": "handleAllEvents",
+      "description": "Subscribe to ALL events from other services to log them automatically",
+      "critical": true
+    },
+    {
+      "eventName": "auth.login_success",
+      "source": "authentication",
+      "handler": "logLoginActivity",
+      "description": "Log successful login attempts"
+    },
+    {
+      "eventName": "auth.login_failed",
+      "source": "authentication",
+      "handler": "logFailedLoginActivity",
+      "description": "Log failed login attempts"
+    },
+    {
+      "eventName": "auth.logout",
+      "source": "authentication",
+      "handler": "logLogoutActivity",
+      "description": "Log user logout events"
+    },
+    {
+      "eventName": "document.uploaded",
+      "source": "file-upload",
+      "handler": "logDocumentActivity",
+      "description": "Log document upload activities"
+    },
+    {
+      "eventName": "document.downloaded",
+      "source": "file-upload",
+      "handler": "logDocumentActivity",
+      "description": "Log document download activities"
+    },
+    {
+      "eventName": "document.deleted",
+      "source": "file-upload",
+      "handler": "logDocumentActivity",
+      "description": "Log document deletion activities"
+    },
+    {
+      "eventName": "signature.requested",
+      "source": "e-signature",
+      "handler": "logSignatureActivity",
+      "description": "Log signature request creation"
+    },
+    {
+      "eventName": "signature.signed",
+      "source": "e-signature",
+      "handler": "logSignatureActivity",
+      "description": "Log document signing activities"
+    },
+    {
+      "eventName": "task.created",
+      "source": "task-management",
+      "handler": "logTaskActivity",
+      "description": "Log task creation activities"
+    },
+    {
+      "eventName": "task.updated",
+      "source": "task-management",
+      "handler": "logTaskActivity",
+      "description": "Log task update activities"
+    },
+    {
+      "eventName": "task.completed",
+      "source": "task-management",
+      "handler": "logTaskActivity",
+      "description": "Log task completion activities"
+    },
+    {
+      "eventName": "appointment.created",
+      "source": "calendar",
+      "handler": "logAppointmentActivity",
+      "description": "Log appointment creation"
+    },
+    {
+      "eventName": "appointment.cancelled",
+      "source": "calendar",
+      "handler": "logAppointmentActivity",
+      "description": "Log appointment cancellation"
+    },
+    {
+      "eventName": "notification.sent",
+      "source": "notification",
+      "handler": "logNotificationActivity",
+      "description": "Log notification delivery"
+    },
+    {
+      "eventName": "payment.processed",
+      "source": "payment",
+      "handler": "logPaymentActivity",
+      "description": "Log payment processing activities"
+    }
+  ],
+  "eventHandlers": {
+    "handleAllEvents": {
+      "description": "Universal event logger that captures all events from Feature Bus",
+      "activityTypeMapping": "Use event name as activity type (e.g., 'auth.login_success' -> 'AUTH_LOGIN_SUCCESS')",
+      "enrichment": [
+        "Extract actorId from metadata.userId or payload.userId",
+        "Extract contextId from metadata.projectId or payload.projectId",
+        "Determine actorType from event context",
+        "Store full event payload in metadata field"
+      ]
+    }
+  },
+  "eventTransformations": {
+    "inbound": {
+      "eventNameFormat": "Preserve original event name format",
+      "payloadMapping": {
+        "userId": "actorId",
+        "clientId": "externalActorId",
+        "projectId": "contextId",
+        "caseId": "contextId"
+      }
+    },
+    "outbound": {
+      "timestampFormat": "ISO 8601",
+      "includeMetadata": true
+    }
+  },
+  "eventRetention": {
+    "criticalEvents": "7 years (2555 days)",
+    "standardEvents": "1 year (365 days)",
+    "lowPriorityEvents": "90 days"
+  },
+  "publishes": [],
+  "subscribes": []
+}

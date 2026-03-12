@@ -1,0 +1,906 @@
+{
+  "publishers": {
+    "perform_checks": [
+      "Uptime Monitoring Service"
+    ],
+    "send_monitor_notification": [
+      "Uptime Monitoring Service"
+    ],
+    "cache.migrating": [
+      "Cache Service"
+    ],
+    "cache.migrated": [
+      "Cache Service"
+    ],
+    "cache.reverting": [
+      "Cache Service"
+    ],
+    "cache.reverted": [
+      "Cache Service"
+    ],
+    "cache.revert_skipped": [
+      "Cache Service"
+    ],
+    "user.login_success": [
+      "Authentication Authorization"
+    ],
+    "user.login_failed": [
+      "Authentication Authorization"
+    ],
+    "user.logout": [
+      "Authentication Authorization"
+    ],
+    "user.password_reset_requested": [
+      "Authentication Authorization"
+    ],
+    "user.password_reset_completed": [
+      "Authentication Authorization"
+    ],
+    "user.password_changed": [
+      "Authentication Authorization"
+    ],
+    "user.oauth_connected": [
+      "Authentication Authorization"
+    ],
+    "user.oauth_disconnected": [
+      "Authentication Authorization"
+    ],
+    "user.magic_link_generated": [
+      "Authentication Authorization"
+    ],
+    "user.magic_link_used": [
+      "Authentication Authorization"
+    ],
+    "session.created": [
+      "Authentication Authorization"
+    ],
+    "session.destroyed": [
+      "Authentication Authorization"
+    ],
+    "permission.checked": [
+      "Authentication Authorization"
+    ],
+    "permission.granted": [
+      "Authentication Authorization"
+    ],
+    "permission.revoked": [
+      "Authentication Authorization"
+    ],
+    "workspace.authentication_required": [
+      "Authentication Authorization"
+    ],
+    "workspace.user_authenticated": [
+      "Authentication Authorization"
+    ],
+    "chat.message_sent": [
+      "Chat Messaging Service"
+    ],
+    "chat.message_edited": [
+      "Chat Messaging Service"
+    ],
+    "chat.message_deleted": [
+      "Chat Messaging Service"
+    ],
+    "chat.file_uploaded": [
+      "Chat Messaging Service"
+    ],
+    "chat.voice_message_transcribed": [
+      "Chat Messaging Service"
+    ],
+    "chat.channel_created": [
+      "Chat Messaging Service"
+    ],
+    "chat.user_joined_channel": [
+      "Chat Messaging Service"
+    ],
+    "chat.user_left_channel": [
+      "Chat Messaging Service"
+    ],
+    "chat.presence_updated": [
+      "Chat Messaging Service"
+    ],
+    "chat.conversation_summarized": [
+      "Chat Messaging Service"
+    ]
+  },
+  "subscribers": {
+    "cache.add": [
+      "Cache Service"
+    ],
+    "cache.unlink": [
+      "Cache Service"
+    ],
+    "cache.reverting": [
+      "Cache Service"
+    ],
+    "cache.reverted": [
+      "Cache Service"
+    ],
+    "cache.migrating": [
+      "Cache Service"
+    ],
+    "cache.migrated": [
+      "Cache Service"
+    ],
+    "workspace.user_removed": [
+      "Authentication Authorization"
+    ],
+    "workspace.role_changed": [
+      "Authentication Authorization"
+    ],
+    "user.deactivated": [
+      "Authentication Authorization"
+    ],
+    "auth.user_logged_in": [
+      "Chat Messaging Service"
+    ],
+    "auth.user_logged_out": [
+      "Chat Messaging Service"
+    ],
+    "user.created": [
+      "Chat Messaging Service"
+    ],
+    "project.created": [
+      "Chat Messaging Service"
+    ],
+    "project.staff_assigned": [
+      "Chat Messaging Service"
+    ],
+    "notification.email_sent": [
+      "Chat Messaging Service"
+    ]
+  },
+  "events": [
+    {
+      "eventType": "perform_checks",
+      "description": "Published: perform_checks",
+      "payload": {
+        "type": "object",
+        "properties": {}
+      },
+      "publisher": "Uptime Monitoring Service"
+    },
+    {
+      "eventType": "send_monitor_notification",
+      "description": "Published: send_monitor_notification",
+      "payload": {
+        "type": "object",
+        "properties": {}
+      },
+      "publisher": "Uptime Monitoring Service"
+    },
+    {
+      "eventType": "cache.migrating",
+      "description": "Emitted when cache migration starts",
+      "source_file": "packages/core/utils/src/migrations/index.ts",
+      "source_line": 130,
+      "framework": "EventEmitter",
+      "publisher": "Cache Service"
+    },
+    {
+      "eventType": "cache.migrated",
+      "description": "Emitted when cache migration completes",
+      "source_file": "packages/core/utils/src/migrations/index.ts",
+      "source_line": 133,
+      "framework": "EventEmitter",
+      "publisher": "Cache Service"
+    },
+    {
+      "eventType": "cache.reverting",
+      "description": "Emitted when cache reversion starts",
+      "source_file": "packages/core/utils/src/migrations/index.ts",
+      "source_line": 155,
+      "framework": "EventEmitter",
+      "publisher": "Cache Service"
+    },
+    {
+      "eventType": "cache.reverted",
+      "description": "Emitted when cache reversion completes",
+      "source_file": "packages/core/utils/src/migrations/index.ts",
+      "source_line": 158,
+      "framework": "EventEmitter",
+      "publisher": "Cache Service"
+    },
+    {
+      "eventType": "cache.revert_skipped",
+      "description": "Emitted when cache reversion is skipped",
+      "source_file": "packages/core/utils/src/migrations/index.ts",
+      "source_line": 179,
+      "framework": "EventEmitter",
+      "publisher": "Cache Service"
+    },
+    {
+      "eventType": "user.login_success",
+      "description": "Published when user successfully logs in",
+      "payload": {
+        "userId": "uuid",
+        "email": "string",
+        "roleId": "number",
+        "authMethod": "string (password|oauth|magic)",
+        "provider": "string (google|github|gitlab|gitea|local)",
+        "ipAddress": "string",
+        "userAgent": "string",
+        "timestamp": "ISO8601"
+      },
+      "publisher": "Authentication Authorization"
+    },
+    {
+      "eventType": "user.login_failed",
+      "description": "Published when login attempt fails",
+      "payload": {
+        "email": "string",
+        "reason": "string",
+        "authMethod": "string (password|oauth|magic)",
+        "provider": "string (google|github|gitlab|gitea|local)",
+        "ipAddress": "string",
+        "userAgent": "string",
+        "timestamp": "ISO8601"
+      },
+      "publisher": "Authentication Authorization"
+    },
+    {
+      "eventType": "user.logout",
+      "description": "Published when user logs out",
+      "payload": {
+        "userId": "uuid",
+        "sessionId": "string",
+        "ipAddress": "string",
+        "userAgent": "string",
+        "timestamp": "ISO8601"
+      },
+      "publisher": "Authentication Authorization"
+    },
+    {
+      "eventType": "user.password_reset_requested",
+      "description": "Published when password reset is requested",
+      "payload": {
+        "userId": "uuid",
+        "email": "string",
+        "resetToken": "string",
+        "expiresAt": "ISO8601",
+        "timestamp": "ISO8601"
+      },
+      "publisher": "Authentication Authorization"
+    },
+    {
+      "eventType": "user.password_reset_completed",
+      "description": "Published when password reset is completed",
+      "payload": {
+        "userId": "uuid",
+        "email": "string",
+        "timestamp": "ISO8601"
+      },
+      "publisher": "Authentication Authorization"
+    },
+    {
+      "eventType": "user.password_changed",
+      "description": "Published when user changes their password",
+      "payload": {
+        "userId": "uuid",
+        "changedBy": "uuid",
+        "timestamp": "ISO8601"
+      },
+      "publisher": "Authentication Authorization"
+    },
+    {
+      "eventType": "user.oauth_connected",
+      "description": "Published when user connects OAuth provider",
+      "payload": {
+        "userId": "uuid",
+        "provider": "string (google|github|gitlab|gitea)",
+        "providerUserId": "string",
+        "email": "string",
+        "timestamp": "ISO8601"
+      },
+      "publisher": "Authentication Authorization"
+    },
+    {
+      "eventType": "user.oauth_disconnected",
+      "description": "Published when user disconnects OAuth provider",
+      "payload": {
+        "userId": "uuid",
+        "provider": "string (google|github|gitlab|gitea)",
+        "timestamp": "ISO8601"
+      },
+      "publisher": "Authentication Authorization"
+    },
+    {
+      "eventType": "user.magic_link_generated",
+      "description": "Published when magic link is generated",
+      "payload": {
+        "userId": "uuid",
+        "email": "string",
+        "magicToken": "string",
+        "expiresAt": "ISO8601",
+        "timestamp": "ISO8601"
+      },
+      "publisher": "Authentication Authorization"
+    },
+    {
+      "eventType": "user.magic_link_used",
+      "description": "Published when magic link is successfully used",
+      "payload": {
+        "userId": "uuid",
+        "email": "string",
+        "magicToken": "string",
+        "timestamp": "ISO8601"
+      },
+      "publisher": "Authentication Authorization"
+    },
+    {
+      "eventType": "session.created",
+      "description": "Published when new session is created",
+      "payload": {
+        "sessionId": "string",
+        "userId": "uuid",
+        "userType": "string",
+        "roleId": "number",
+        "authMethod": "string (password|oauth|magic)",
+        "provider": "string (google|github|gitlab|gitea|local)",
+        "loginTime": "ISO8601",
+        "lastActivity": "ISO8601",
+        "idleTimeoutMinutes": "number",
+        "absoluteTimeoutMinutes": "number",
+        "ipAddress": "string",
+        "userAgent": "string",
+        "timestamp": "ISO8601"
+      },
+      "publisher": "Authentication Authorization"
+    },
+    {
+      "eventType": "session.destroyed",
+      "description": "Published when session is destroyed",
+      "payload": {
+        "sessionId": "string",
+        "userId": "uuid",
+        "reason": "string (logout|timeout|force)",
+        "timestamp": "ISO8601"
+      },
+      "publisher": "Authentication Authorization"
+    },
+    {
+      "eventType": "permission.checked",
+      "description": "Published when permission check is performed",
+      "payload": {
+        "userId": "uuid",
+        "resource": "string",
+        "action": "string",
+        "granted": "boolean",
+        "context": "object",
+        "timestamp": "ISO8601"
+      },
+      "publisher": "Authentication Authorization"
+    },
+    {
+      "eventType": "permission.granted",
+      "description": "Published when permission is granted to user",
+      "payload": {
+        "userId": "uuid",
+        "permissionId": "number",
+        "resource": "string",
+        "action": "string",
+        "grantedBy": "uuid",
+        "notes": "string",
+        "timestamp": "ISO8601"
+      },
+      "publisher": "Authentication Authorization"
+    },
+    {
+      "eventType": "permission.revoked",
+      "description": "Published when permission is revoked from user",
+      "payload": {
+        "userId": "uuid",
+        "permissionId": "number",
+        "resource": "string",
+        "action": "string",
+        "revokedBy": "uuid",
+        "timestamp": "ISO8601"
+      },
+      "publisher": "Authentication Authorization"
+    },
+    {
+      "eventType": "workspace.authentication_required",
+      "description": "Published when workspace-level authentication is required",
+      "payload": {
+        "workspaceId": "uuid",
+        "userId": "uuid",
+        "requiredRole": "string",
+        "timestamp": "ISO8601"
+      },
+      "publisher": "Authentication Authorization"
+    },
+    {
+      "eventType": "workspace.user_authenticated",
+      "description": "Published when user is authenticated at workspace level",
+      "payload": {
+        "workspaceId": "uuid",
+        "userId": "uuid",
+        "role": "string",
+        "permissions": "array",
+        "timestamp": "ISO8601"
+      },
+      "publisher": "Authentication Authorization"
+    },
+    {
+      "eventType": "chat.message_sent",
+      "description": "Triggered when a message is sent (direct or channel)",
+      "consumers": [
+        "notification-service",
+        "activity-log-service",
+        "analytics-service"
+      ],
+      "payload": {
+        "type": "object",
+        "required": [
+          "messageId",
+          "senderId",
+          "senderType",
+          "content",
+          "messageType"
+        ],
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique message identifier"
+          },
+          "channelId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Channel ID (null for direct messages)"
+          },
+          "senderId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "ID of the user who sent the message"
+          },
+          "senderType": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "participant"
+            ],
+            "description": "Type of user who sent the message"
+          },
+          "recipientId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Recipient ID (for direct messages)"
+          },
+          "recipientType": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "participant"
+            ],
+            "description": "Type of recipient (for direct messages)"
+          },
+          "content": {
+            "type": "string",
+            "description": "Message content"
+          },
+          "messageType": {
+            "type": "string",
+            "enum": [
+              "text",
+              "file",
+              "voice",
+              "system"
+            ],
+            "description": "Type of message"
+          },
+          "hasAttachments": {
+            "type": "boolean",
+            "description": "Whether message has file attachments"
+          }
+        }
+      },
+      "publisher": "Chat Messaging Service"
+    },
+    {
+      "eventType": "chat.message_edited",
+      "description": "Triggered when a message is edited",
+      "consumers": [
+        "activity-log-service"
+      ],
+      "payload": {
+        "type": "object",
+        "required": [
+          "messageId",
+          "editedBy",
+          "newContent"
+        ],
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "channelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "editedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "editedByType": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "participant"
+            ]
+          },
+          "oldContent": {
+            "type": "string"
+          },
+          "newContent": {
+            "type": "string"
+          }
+        }
+      },
+      "publisher": "Chat Messaging Service"
+    },
+    {
+      "eventType": "chat.message_deleted",
+      "description": "Triggered when a message is deleted (soft delete)",
+      "consumers": [
+        "activity-log-service"
+      ],
+      "payload": {
+        "type": "object",
+        "required": [
+          "messageId",
+          "deletedBy"
+        ],
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "channelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deletedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deletedByType": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "participant"
+            ]
+          }
+        }
+      },
+      "publisher": "Chat Messaging Service"
+    },
+    {
+      "eventType": "chat.file_uploaded",
+      "description": "Triggered when a file is uploaded to a message",
+      "consumers": [
+        "file-storage-service",
+        "virus-scan-service"
+      ],
+      "payload": {
+        "type": "object",
+        "required": [
+          "fileId",
+          "uploaderId",
+          "fileName",
+          "fileSize",
+          "mimeType"
+        ],
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "messageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uploaderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uploaderType": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "participant"
+            ]
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "fileSize": {
+            "type": "number",
+            "description": "File size in bytes"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "isVoiceMessage": {
+            "type": "boolean"
+          }
+        }
+      },
+      "publisher": "Chat Messaging Service"
+    },
+    {
+      "eventType": "chat.voice_message_transcribed",
+      "description": "Triggered when a voice message is successfully transcribed",
+      "consumers": [
+        "search-index-service",
+        "translation-service"
+      ],
+      "payload": {
+        "type": "object",
+        "required": [
+          "fileId",
+          "transcription",
+          "language"
+        ],
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "messageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transcription": {
+            "type": "string",
+            "description": "Transcribed text"
+          },
+          "language": {
+            "type": "string",
+            "description": "Detected or specified language"
+          },
+          "duration": {
+            "type": "number",
+            "description": "Audio duration in seconds"
+          }
+        }
+      },
+      "publisher": "Chat Messaging Service"
+    },
+    {
+      "eventType": "chat.channel_created",
+      "description": "Triggered when a new chat channel is created",
+      "consumers": [
+        "notification-service",
+        "activity-log-service"
+      ],
+      "payload": {
+        "type": "object",
+        "required": [
+          "channelId",
+          "channelName",
+          "channelType",
+          "createdBy"
+        ],
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "channelName": {
+            "type": "string"
+          },
+          "channelType": {
+            "type": "string",
+            "enum": [
+              "public",
+              "private"
+            ]
+          },
+          "channelCategory": {
+            "type": "string",
+            "enum": [
+              "STANDARD",
+              "GENERAL_CHAT",
+              "PROJECT_EXTERNAL",
+              "PROJECT_INTERNAL"
+            ]
+          },
+          "linkedUserId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Linked user ID (for GENERAL_CHAT)"
+          },
+          "linkedProjectId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Linked project ID (for PROJECT_* channels)"
+          },
+          "createdBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdByType": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "participant"
+            ]
+          }
+        }
+      },
+      "publisher": "Chat Messaging Service"
+    },
+    {
+      "eventType": "chat.user_joined_channel",
+      "description": "Triggered when a user joins a channel",
+      "consumers": [
+        "notification-service",
+        "activity-log-service"
+      ],
+      "payload": {
+        "type": "object",
+        "required": [
+          "channelId",
+          "userId",
+          "userType"
+        ],
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userType": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "participant"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "admin",
+              "member"
+            ]
+          },
+          "addedBy": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "publisher": "Chat Messaging Service"
+    },
+    {
+      "eventType": "chat.user_left_channel",
+      "description": "Triggered when a user leaves a channel",
+      "consumers": [
+        "notification-service",
+        "activity-log-service"
+      ],
+      "payload": {
+        "type": "object",
+        "required": [
+          "channelId",
+          "userId"
+        ],
+        "properties": {
+          "channelId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userType": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "participant"
+            ]
+          },
+          "wasRemoved": {
+            "type": "boolean",
+            "description": "Whether user was removed (vs. left voluntarily)"
+          },
+          "removedBy": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "publisher": "Chat Messaging Service"
+    },
+    {
+      "eventType": "chat.presence_updated",
+      "description": "Triggered when a user's presence status changes",
+      "consumers": [
+        "analytics-service"
+      ],
+      "payload": {
+        "type": "object",
+        "required": [
+          "userId",
+          "status"
+        ],
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userType": {
+            "type": "string",
+            "enum": [
+              "staff",
+              "participant"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "online",
+              "away",
+              "busy",
+              "offline"
+            ]
+          },
+          "lastSeenAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "publisher": "Chat Messaging Service"
+    },
+    {
+      "eventType": "chat.conversation_summarized",
+      "description": "Triggered when an AI summary is generated for a conversation",
+      "consumers": [
+        "analytics-service"
+      ],
+      "payload": {
+        "type": "object",
+        "required": [
+          "conversationId",
+          "summaryText",
+          "messageCount"
+        ],
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "conversationType": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "channel"
+            ]
+          },
+          "summaryText": {
+            "type": "string"
+          },
+          "messageCount": {
+            "type": "number"
+          },
+          "language": {
+            "type": "string"
+          },
+          "requestedBy": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "publisher": "Chat Messaging Service"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+import { FeatureBusClient } from '@sekondbrainailabs/feature-bus';
+import dotenv from 'dotenv';
+
+dotenv.config();
+
+/**
+ * Feature Bus client for Chat & Messaging Service
+ *
+ * This service:
+ * - Publishes events for messages, file uploads, presence changes
+ * - Subscribes to auth events (login/logout) to update presence
+ * - Subscribes to project events to auto-create channels
+ */
+export const featureBusClient = new FeatureBusClient({
+  clientId: 'chat-messaging',
+  serverUrl: process.env.FEATURE_BUS_URL || 'http://localhost:4000',
+  reconnect: true,
+  reconnectInterval: 5000,
+  debug: process.env.NODE_ENV === 'development',
+});
+
+/**
+ * Initialize Feature Bus connection
+ */
+export async function initializeFeatureBus(): Promise<void> {
+  try {
+    await featureBusClient.connect();
+    console.log('[Feature Bus] Chat & Messaging Service connected successfully');
+  } catch (error) {
+    console.error('[Feature Bus] Connection failed:', error);
+    // Don't throw - allow service to start without Feature Bus
+  }
+}
+
+/**
+ * Gracefully disconnect from Feature Bus
+ */
+export async function disconnectFeatureBus(): Promise<void> {
+  try {
+    await featureBusClient.disconnect();
+    console.log('[Feature Bus] Disconnected successfully');
+  } catch (error) {
+    console.error('[Feature Bus] Disconnect failed:', error);
+  }
+}
+
+/**
+ * Publish an event to Feature Bus
+ */
+export async function publishEvent(
+  eventType: string,
+  payload: any,
+  metadata?: Record<string, any>
+): Promise<void> {
+  try {
+    await featureBusClient.publish(eventType, {
+      metadata: {
+        eventId: crypto.randomUUID(),
+        timestamp: new Date().toISOString(),
+        sourceService: 'chat-messaging',
+        ...metadata,
+      },
+      payload,
+    });
+  } catch (error) {
+    console.error(`[Feature Bus] Failed to publish event ${eventType}:`, error);
+  }
+}
+
+/**
+ * Subscribe to events from Feature Bus
+ */
+export async function subscribeToEvent(
+  eventPattern: string,
+  handler: (event: any) => Promise<void>
+): Promise<void> {
+  try {
+    await featureBusClient.subscribe(eventPattern, async (event) => {
+      try {
+        await handler(event);
+      } catch (error) {
+        console.error(`[Feature Bus] Error handling event ${eventPattern}:`, error);
+      }
+    });
+    console.log(`[Feature Bus] Subscribed to ${eventPattern}`);
+  } catch (error) {
+    console.error(`[Feature Bus] Failed to subscribe to ${eventPattern}:`, error);
+  }
+}

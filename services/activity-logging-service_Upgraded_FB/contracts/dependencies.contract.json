@@ -1,0 +1,480 @@
+{
+  "featureId": "activity-logging",
+  "name": "Activity Logging & Audit Service Dependencies Contract",
+  "version": "1.0.0",
+  "description": "External dependencies, integrations, and service relationships",
+  "externalServices": {
+    "required": [
+      {
+        "name": "PostgreSQL Database",
+        "type": "database",
+        "minVersion": "14.0",
+        "purpose": "Primary data store for activity logs",
+        "authentication": "Connection string with username/password",
+        "endpoints": [
+          "postgresql://host:5432"
+        ],
+        "failureMode": "Service unavailable - cannot log activities",
+        "healthCheck": "SELECT 1"
+      },
+      {
+        "name": "Feature Bus (RabbitMQ/Redis)",
+        "type": "message-bus",
+        "purpose": "Event-driven architecture for cross-service integration",
+        "authentication": "AMQP credentials or Redis connection string",
+        "endpoints": [
+          "amqp://host:5672",
+          "redis://host:6379"
+        ],
+        "failureMode": "Degraded - local logging only, no event publishing",
+        "healthCheck": "Connection status check"
+      }
+    ],
+    "optional": [
+      {
+        "name": "IP Geolocation API",
+        "type": "http-api",
+        "provider": "ip-api.com (free) or MaxMind GeoIP2 (premium)",
+        "purpose": "Enrich activity logs with geographic location data",
+        "authentication": "API key (premium only)",
+        "endpoints": [
+          "http://ip-api.com/json/{ip}",
+          "https://geoip.maxmind.com/geoip/v2.1/city/{ip}"
+        ],
+        "rateLimit": "45 requests/minute (free), 1000 requests/second (premium)",
+        "failureMode": "Graceful degradation - log without location data",
+        "healthCheck": "Test lookup for known IP",
+        "caching": "24 hours TTL, 10,000 entries max"
+      },
+      {
+        "name": "Redis Cache",
+        "type": "cache",
+        "purpose": "Cache activity types, statistics, and geolocation data",
+        "authentication": "Redis connection string with password",
+        "endpoints": [
+          "redis://host:6379"
+        ],
+        "failureMode": "Graceful degradation - direct database queries",
+        "healthCheck": "PING command"
+      },
+      {
+        "name": "Authentication Service",
+        "type": "microservice",
+        "purpose": "Validate JWT tokens and user identity",
+        "authentication": "JWT secret (shared) or OAuth introspection endpoint",
+        "endpoints": [
+          "/api/v1/auth/verify"
+        ],
+        "failureMode": "Cannot authenticate requests - reject with 401",
+        "healthCheck": "/api/v1/health"
+      }
+    ]
+  },
+  "internalDependencies": {
+    "subscribesTo": [
+      {
+        "service": "*",
+        "events": [
+          "*"
+        ],
+        "purpose": "Universal event logging - capture all events from Feature Bus",
+        "criticality": "high",
+        "failureHandling": "Buffer events locally if processing falls behind"
+      },
+      {
+        "service": "authentication-service",
+        "events": [
+          "auth.login_success",
+          "auth.login_failed",
+          "auth.logout",
+          "auth.password_changed"
+        ],
+        "purpose": "Log authentication activities",
+        "criticality": "high"
+      },
+      {
+        "service": "file-upload-service",
+        "events": [
+          "document.uploaded",
+          "document.downloaded",
+          "document.deleted",
+          "document.viewed"
+        ],
+        "purpose": "Log document activities",
+        "criticality": "medium"
+      },
+      {
+        "service": "e-signature-service",
+        "events": [
+          "signature.requested",
+          "signature.signed",
+          "signature.declined",
+          "signature.cancelled"
+        ],
+        "purpose": "Log e-signature activities",
+        "criticality": "high"
+      },
+      {
+        "service": "task-management-service",
+        "events": [
+          "task.created",
+          "task.updated",
+          "task.completed",
+          "task.deleted"
+        ],
+        "purpose": "Log task management activities",
+        "criticality": "medium"
+      },
+      {
+        "service": "calendar-service",
+        "events": [
+          "appointment.created",
+          "appointment.updated",
+          "appointment.cancelled",
+          "appointment.completed"
+        ],
+        "purpose": "Log calendar activities",
+        "criticality": "medium"
+      },
+      {
+        "service": "notification-service",
+        "events": [
+          "notification.sent",
+          "notification.failed"
+        ],
+        "purpose": "Log notification delivery",
+        "criticality": "low"
+      },
+      {
+        "service": "payment-service",
+        "events": [
+          "payment.processed",
+          "payment.failed",
+          "refund.issued"
+        ],
+        "purpose": "Log payment activities",
+        "criticality": "high"
+      }
+    ],
+    "publishesTo": [
+      {
+        "service": "*",
+        "events": [
+          "audit.activity_logged"
+        ],
+        "purpose": "Notify other services that an activity was logged",
+        "criticality": "low",
+        "guaranteed": false
+      },
+      {
+        "service": "security-monitoring-service",
+        "events": [
+          "audit.high_risk_activity",
+          "audit.anomaly_detected",
+          "audit.threshold_exceeded"
+        ],
+        "purpose": "Alert security team of suspicious activities",
+        "criticality": "high",
+        "guaranteed": true
+      },
+      {
+        "service": "analytics-service",
+        "events": [
+          "audit.activity_logged"
+        ],
+        "purpose": "Feed analytics dashboard with activity data",
+        "criticality": "low",
+        "guaranteed": false
+      }
+    ]
+  },
+  "npmPackages": {
+    "runtime": [
+      {
+        "name": "@feature-bus/client",
+        "version": "^1.0.0",
+        "purpose": "Feature Bus integration",
+        "license": "MIT"
+      },
+      {
+        "name": "@prisma/client",
+        "version": "^5.0.0",
+        "purpose": "Database ORM",
+        "license": "Apache-2.0"
+      },
+      {
+        "name": "express",
+        "version": "^4.18.0",
+        "purpose": "HTTP server framework",
+        "license": "MIT"
+      },
+      {
+        "name": "jsonwebtoken",
+        "version": "^9.0.0",
+        "purpose": "JWT authentication",
+        "license": "MIT"
+      },
+      {
+        "name": "dotenv",
+        "version": "^16.0.0",
+        "purpose": "Environment variable management",
+        "license": "BSD-2-Clause"
+      },
+      {
+        "name": "winston",
+        "version": "^3.11.0",
+        "purpose": "Structured logging",
+        "license": "MIT"
+      },
+      {
+        "name": "axios",
+        "version": "^1.6.0",
+        "purpose": "HTTP client for geolocation API",
+        "license": "MIT"
+      },
+      {
+        "name": "express-rate-limit",
+        "version": "^7.0.0",
+        "purpose": "Rate limiting middleware",
+        "license": "MIT"
+      },
+      {
+        "name": "helmet",
+        "version": "^7.1.0",
+        "purpose": "Security headers",
+        "license": "MIT"
+      },
+      {
+        "name": "cors",
+        "version": "^2.8.5",
+        "purpose": "CORS middleware",
+        "license": "MIT"
+      }
+    ],
+    "development": [
+      {
+        "name": "typescript",
+        "version": "^5.3.0",
+        "purpose": "TypeScript compiler",
+        "license": "Apache-2.0"
+      },
+      {
+        "name": "prisma",
+        "version": "^5.0.0",
+        "purpose": "Database migrations and schema management",
+        "license": "Apache-2.0"
+      },
+      {
+        "name": "ts-node",
+        "version": "^10.9.0",
+        "purpose": "TypeScript execution",
+        "license": "MIT"
+      },
+      {
+        "name": "@types/node",
+        "version": "^20.0.0",
+        "purpose": "Node.js type definitions",
+        "license": "MIT"
+      },
+      {
+        "name": "@types/express",
+        "version": "^4.17.0",
+        "purpose": "Express type definitions",
+        "license": "MIT"
+      },
+      {
+        "name": "@types/jsonwebtoken",
+        "version": "^9.0.0",
+        "purpose": "JWT type definitions",
+        "license": "MIT"
+      },
+      {
+        "name": "jest",
+        "version": "^29.7.0",
+        "purpose": "Testing framework",
+        "license": "MIT"
+      },
+      {
+        "name": "@types/jest",
+        "version": "^29.5.0",
+        "purpose": "Jest type definitions",
+        "license": "MIT"
+      },
+      {
+        "name": "supertest",
+        "version": "^6.3.0",
+        "purpose": "API testing",
+        "license": "MIT"
+      },
+      {
+        "name": "eslint",
+        "version": "^8.55.0",
+        "purpose": "Code linting",
+        "license": "MIT"
+      },
+      {
+        "name": "prettier",
+        "version": "^3.1.0",
+        "purpose": "Code formatting",
+        "license": "MIT"
+      }
+    ]
+  },
+  "systemDependencies": {
+    "required": [],
+    "optional": []
+  },
+  "dataContracts": {
+    "incoming": [
+      {
+        "source": "All Feature Bus Events",
+        "format": "JSON",
+        "schema": {
+          "metadata": {
+            "eventId": "uuid",
+            "eventType": "string",
+            "timestamp": "ISO 8601",
+            "sourceService": "string",
+            "userId": "uuid (optional)",
+            "projectId": "uuid (optional)"
+          },
+          "payload": "object (event-specific)"
+        },
+        "validation": "JSON Schema validation on inbound events"
+      }
+    ],
+    "outgoing": [
+      {
+        "destination": "Feature Bus",
+        "format": "JSON",
+        "events": [
+          "audit.activity_logged",
+          "audit.high_risk_activity",
+          "audit.anomaly_detected"
+        ],
+        "schema": "See events.contract.json"
+      }
+    ]
+  },
+  "apiDependencies": {
+    "consumed": [
+      {
+        "service": "IP Geolocation API",
+        "endpoints": [
+          {
+            "method": "GET",
+            "path": "/json/{ip}",
+            "purpose": "Lookup IP location",
+            "rateLimit": "45 req/min",
+            "timeout": "5s",
+            "retries": 0,
+            "fallback": "Continue without location data"
+          }
+        ]
+      }
+    ],
+    "provided": [
+      {
+        "endpoint": "POST /api/v1/activity-logs",
+        "consumers": [
+          "All internal services"
+        ],
+        "sla": {
+          "availability": "99.9%",
+          "responseTime": "<200ms p99",
+          "throughput": "10,000 requests/second"
+        }
+      },
+      {
+        "endpoint": "GET /api/v1/activity-logs",
+        "consumers": [
+          "Admin Dashboard",
+          "Analytics Service"
+        ],
+        "sla": {
+          "availability": "99.5%",
+          "responseTime": "<500ms p99",
+          "throughput": "1,000 requests/second"
+        }
+      }
+    ]
+  },
+  "securityRequirements": {
+    "authentication": {
+      "method": "JWT Bearer Token",
+      "issuer": "Authentication Service",
+      "validation": "Verify signature and expiry"
+    },
+    "authorization": {
+      "model": "Role-Based Access Control (RBAC)",
+      "roles": [
+        {
+          "role": "admin",
+          "permissions": [
+            "read:all_logs",
+            "read:statistics",
+            "manage:retention"
+          ]
+        },
+        {
+          "role": "audit_viewer",
+          "permissions": [
+            "read:all_logs",
+            "read:statistics"
+          ]
+        },
+        {
+          "role": "user",
+          "permissions": [
+            "read:own_logs"
+          ]
+        }
+      ]
+    },
+    "dataProtection": {
+      "encryption": {
+        "inTransit": "TLS 1.2+",
+        "atRest": "AES-256 for PII fields"
+      },
+      "pii": [
+        "ip_address",
+        "user_agent",
+        "location_city",
+        "location_country"
+      ],
+      "retention": "Configurable per jurisdiction (default: 7 years)",
+      "rightToErasure": "Pseudonymization of PII fields on request"
+    }
+  },
+  "compatibilityMatrix": {
+    "featureBus": {
+      "minVersion": "1.0.0",
+      "maxVersion": "2.x",
+      "protocol": "AMQP 0.9.1 or Redis Pub/Sub"
+    },
+    "database": {
+      "PostgreSQL": ">=14.0",
+      "MySQL": "Not supported",
+      "MongoDB": "Not supported"
+    },
+    "node": {
+      "minVersion": "18.0.0",
+      "maxVersion": "22.x",
+      "recommended": "20.x LTS"
+    }
+  },
+  "versioningStrategy": {
+    "api": "Semantic versioning (semver)",
+    "database": "Sequential migrations with Prisma",
+    "events": "Backward compatible schema evolution"
+  },
+  "deprecationPolicy": {
+    "notice": "6 months advance notice for breaking changes",
+    "support": "12 months support for deprecated versions",
+    "migration": "Automated migration tools provided"
+  },
+  "dependencies": {
+    "services": [],
+    "infrastructure": []
+  }
+}

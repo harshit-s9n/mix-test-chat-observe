@@ -1,0 +1,592 @@
+{
+  "featureId": "cache-service",
+  "name": "Cache_Service",
+  "version": "1.0.0",
+  "description": "External dependencies and service integrations for Cache_Service",
+  "dependencies": {
+    "npm": [
+      {
+        "package": "@changesets/changelog-github",
+        "version": "^0.4.8",
+        "purpose": ""
+      },
+      {
+        "package": "@changesets/cli",
+        "version": "^2.26.0",
+        "purpose": ""
+      },
+      {
+        "package": "import-from",
+        "version": "^3.0.0",
+        "purpose": ""
+      }
+    ],
+    "devDependencies": [
+      {
+        "package": "@atomico/rollup-plugin-sizes",
+        "version": "^1.1.4",
+        "purpose": ""
+      },
+      {
+        "package": "@faker-js/faker",
+        "version": "^9.2.0",
+        "purpose": ""
+      },
+      {
+        "package": "@rollup/plugin-node-resolve",
+        "version": "^15.1.0",
+        "purpose": ""
+      },
+      {
+        "package": "@rollup/plugin-replace",
+        "version": "^5.0.2",
+        "purpose": ""
+      },
+      {
+        "package": "@storybook/addon-essentials",
+        "version": "^8.3.5",
+        "purpose": ""
+      },
+      {
+        "package": "@storybook/addon-interactions",
+        "version": "^8.3.5",
+        "purpose": ""
+      },
+      {
+        "package": "@storybook/addon-links",
+        "version": "^8.3.5",
+        "purpose": ""
+      },
+      {
+        "package": "@storybook/addon-styling",
+        "version": "^1.3.7",
+        "purpose": ""
+      },
+      {
+        "package": "@storybook/blocks",
+        "version": "^8.3.5",
+        "purpose": ""
+      },
+      {
+        "package": "@storybook/react",
+        "version": "^8.3.5",
+        "purpose": "UI library"
+      },
+      {
+        "package": "@storybook/react-vite",
+        "version": "^8.3.5",
+        "purpose": "UI library"
+      },
+      {
+        "package": "@storybook/testing-library",
+        "version": "^0.2.2",
+        "purpose": ""
+      },
+      {
+        "package": "@swc/core",
+        "version": "^1.7.28",
+        "purpose": ""
+      },
+      {
+        "package": "@swc/helpers",
+        "version": "^0.5.11",
+        "purpose": ""
+      },
+      {
+        "package": "@swc/jest",
+        "version": "^0.2.36",
+        "purpose": "Testing framework"
+      },
+      {
+        "package": "@testing-library/dom",
+        "version": "^9.3.1",
+        "purpose": ""
+      },
+      {
+        "package": "@testing-library/jest-dom",
+        "version": "^5.16.5",
+        "purpose": "Testing framework"
+      },
+      {
+        "package": "@testing-library/react",
+        "version": "^14.0.0",
+        "purpose": "UI library"
+      },
+      {
+        "package": "@testing-library/user-event",
+        "version": "^14.4.3",
+        "purpose": ""
+      },
+      {
+        "package": "@types/autocannon",
+        "version": "^7.12.5",
+        "purpose": "Type definitions for autocannon"
+      },
+      {
+        "package": "@types/chalk",
+        "version": "^2.2.0",
+        "purpose": "Type definitions for chalk"
+      },
+      {
+        "package": "@types/commander",
+        "version": "^2.12.2",
+        "purpose": "Type definitions for commander"
+      },
+      {
+        "package": "@types/compression",
+        "version": "^1.7.5",
+        "purpose": "Type definitions for compression"
+      },
+      {
+        "package": "@types/configstore",
+        "version": "^6.0.0",
+        "purpose": "Type definitions for configstore"
+      },
+      {
+        "package": "@types/cors",
+        "version": "^2.8.17",
+        "purpose": "CORS middleware"
+      },
+      {
+        "package": "@types/express",
+        "version": "^4.17.21",
+        "purpose": "HTTP server framework"
+      },
+      {
+        "package": "@types/fs-extra",
+        "version": "11.0.1",
+        "purpose": "Type definitions for fs-extra"
+      },
+      {
+        "package": "@types/inquirer",
+        "version": "^9.0.3",
+        "purpose": "Type definitions for inquirer"
+      },
+      {
+        "package": "@types/js-yaml",
+        "version": "^4.0.9",
+        "purpose": "Type definitions for js-yaml"
+      },
+      {
+        "package": "@types/jsdom",
+        "version": "^27.0.0",
+        "purpose": "Type definitions for jsdom"
+      },
+      {
+        "package": "@types/jsonwebtoken",
+        "version": "^8.5.9",
+        "purpose": "JWT token handling"
+      },
+      {
+        "package": "@types/lodash",
+        "version": "^4.17.15",
+        "purpose": "Type definitions for lodash"
+      },
+      {
+        "package": "@types/lodash.debounce",
+        "version": "^4.0.9",
+        "purpose": "Type definitions for lodash.debounce"
+      },
+      {
+        "package": "@types/lodash.isequal",
+        "version": "^4.5.8",
+        "purpose": "Type definitions for lodash.isequal"
+      },
+      {
+        "package": "@types/lodash.mergewith",
+        "version": "^4.6.9",
+        "purpose": "Type definitions for lodash.mergewith"
+      },
+      {
+        "package": "@types/multer",
+        "version": "^2.0.0",
+        "purpose": "Type definitions for multer"
+      },
+      {
+        "package": "@types/node",
+        "version": "^20.12.11",
+        "purpose": "Type definitions for node"
+      },
+      {
+        "package": "@types/node-emoji",
+        "version": "^1.8.2",
+        "purpose": "Type definitions for node-emoji"
+      },
+      {
+        "package": "@types/react",
+        "version": "^18.3.2",
+        "purpose": "UI library"
+      },
+      {
+        "package": "@types/react-dom",
+        "version": "^18.2.25",
+        "purpose": "UI library"
+      },
+      {
+        "package": "@types/uuid",
+        "version": "^9.0.1",
+        "purpose": "Type definitions for uuid"
+      },
+      {
+        "package": "@types/validator",
+        "version": "^13.7.17",
+        "purpose": "Type definitions for validator"
+      },
+      {
+        "package": "@types/wait-on",
+        "version": "^5.3.1",
+        "purpose": "Type definitions for wait-on"
+      },
+      {
+        "package": "@types/yargs",
+        "version": "^15.0.15",
+        "purpose": "Type definitions for yargs"
+      },
+      {
+        "package": "@typescript-eslint/eslint-plugin",
+        "version": "^6.19.0",
+        "purpose": "TypeScript compiler"
+      },
+      {
+        "package": "@typescript-eslint/parser",
+        "version": "^6.19.0",
+        "purpose": "TypeScript compiler"
+      },
+      {
+        "package": "@vitejs/plugin-react",
+        "version": "^4.2.1",
+        "purpose": "UI library"
+      },
+      {
+        "package": "@vitest/coverage-v8",
+        "version": "^0.32.2",
+        "purpose": ""
+      },
+      {
+        "package": "ajv",
+        "version": "^8.17.1",
+        "purpose": ""
+      },
+      {
+        "package": "autocannon",
+        "version": "^8.0.0",
+        "purpose": ""
+      },
+      {
+        "package": "autoprefixer",
+        "version": "^10.4.19",
+        "purpose": ""
+      },
+      {
+        "package": "awilix",
+        "version": "^8.0.1",
+        "purpose": ""
+      },
+      {
+        "package": "axios",
+        "version": "^1.13.1",
+        "purpose": "HTTP client"
+      },
+      {
+        "package": "axios-mock-adapter",
+        "version": "^1.19.0",
+        "purpose": "HTTP client"
+      },
+      {
+        "package": "chromatic",
+        "version": "^6.20.0",
+        "purpose": ""
+      },
+      {
+        "package": "configstore",
+        "version": "^5.0.1",
+        "purpose": ""
+      },
+      {
+        "package": "cross-env",
+        "version": "^5.2.1",
+        "purpose": ""
+      },
+      {
+        "package": "esbuild",
+        "version": "^0.25.0",
+        "purpose": ""
+      },
+      {
+        "package": "eslint",
+        "version": "^8.40.0",
+        "purpose": ""
+      },
+      {
+        "package": "eslint-config-google",
+        "version": "^0.14.0",
+        "purpose": ""
+      },
+      {
+        "package": "eslint-config-prettier",
+        "version": "^8.8.0",
+        "purpose": ""
+      },
+      {
+        "package": "eslint-plugin-prettier",
+        "version": "^4.2.1",
+        "purpose": ""
+      },
+      {
+        "package": "eslint-plugin-react",
+        "version": "^7.31.11",
+        "purpose": "UI library"
+      },
+      {
+        "package": "eslint-plugin-react-hooks",
+        "version": "^4.6.0",
+        "purpose": "UI library"
+      },
+      {
+        "package": "eslint-plugin-react-refresh",
+        "version": "^0.4.5",
+        "purpose": "UI library"
+      },
+      {
+        "package": "eslint-plugin-storybook",
+        "version": "^10.0.1",
+        "purpose": ""
+      },
+      {
+        "package": "eslint-plugin-unused-imports",
+        "version": "^2.0.0",
+        "purpose": ""
+      },
+      {
+        "package": "expect-type",
+        "version": "^0.20.0",
+        "purpose": ""
+      },
+      {
+        "package": "express",
+        "version": "^4.21.0",
+        "purpose": "HTTP server framework"
+      },
+      {
+        "package": "faker",
+        "version": "^5.5.3",
+        "purpose": ""
+      },
+      {
+        "package": "get-port",
+        "version": "^5.1.1",
+        "purpose": ""
+      },
+      {
+        "package": "glob",
+        "version": "^11.0.0",
+        "purpose": ""
+      },
+      {
+        "package": "import-from",
+        "version": "^3.0.0",
+        "purpose": ""
+      },
+      {
+        "package": "ioredis",
+        "version": "^5.4.1",
+        "purpose": "Redis client"
+      },
+      {
+        "package": "jest",
+        "version": "^29.7.0",
+        "purpose": "Testing framework"
+      },
+      {
+        "package": "js-yaml",
+        "version": "^4.1.0",
+        "purpose": ""
+      },
+      {
+        "package": "jsdom",
+        "version": "^27.1.0",
+        "purpose": ""
+      },
+      {
+        "package": "lint-staged",
+        "version": "^11.2.6",
+        "purpose": ""
+      },
+      {
+        "package": "msw",
+        "version": "^2.3.0",
+        "purpose": ""
+      },
+      {
+        "package": "node-notifier",
+        "version": "^10.0.1",
+        "purpose": ""
+      },
+      {
+        "package": "nodemon",
+        "version": "^2.0.20",
+        "purpose": ""
+      },
+      {
+        "package": "pg-god",
+        "version": "^1.0.12",
+        "purpose": "PostgreSQL client"
+      },
+      {
+        "package": "postcss",
+        "version": "^8.4.38",
+        "purpose": ""
+      },
+      {
+        "package": "posthog-node",
+        "version": "^5.11.0",
+        "purpose": ""
+      },
+      {
+        "package": "prettier",
+        "version": "^2.8.8",
+        "purpose": ""
+      },
+      {
+        "package": "prettier-plugin-tailwindcss",
+        "version": "^0.2.3",
+        "purpose": ""
+      },
+      {
+        "package": "prop-types",
+        "version": "^15.8.1",
+        "purpose": ""
+      },
+      {
+        "package": "react",
+        "version": "^18.3.1",
+        "purpose": "UI library"
+      },
+      {
+        "package": "react-dom",
+        "version": "^18.3.1",
+        "purpose": "UI library"
+      },
+      {
+        "package": "react-router-dom",
+        "version": "6.30.3",
+        "purpose": "UI library"
+      },
+      {
+        "package": "resize-observer-polyfill",
+        "version": "^1.5.1",
+        "purpose": ""
+      },
+      {
+        "package": "resolve-cwd",
+        "version": "^3.0.0",
+        "purpose": ""
+      },
+      {
+        "package": "rimraf",
+        "version": "^5.0.1",
+        "purpose": ""
+      },
+      {
+        "package": "rollup",
+        "version": "^4.28.1",
+        "purpose": ""
+      },
+      {
+        "package": "rollup-plugin-esbuild",
+        "version": "^5.0.0",
+        "purpose": ""
+      },
+      {
+        "package": "rollup-plugin-ts",
+        "version": "^3.2.0",
+        "purpose": ""
+      },
+      {
+        "package": "rollup-plugin-visualizer",
+        "version": "^5.9.2",
+        "purpose": ""
+      },
+      {
+        "package": "storybook",
+        "version": "^8.3.5",
+        "purpose": ""
+      },
+      {
+        "package": "supertest",
+        "version": "^7.1.4",
+        "purpose": ""
+      },
+      {
+        "package": "tailwindcss",
+        "version": "^3.4.3",
+        "purpose": ""
+      },
+      {
+        "package": "ts-jest",
+        "version": "^29.1.0",
+        "purpose": "Testing framework"
+      },
+      {
+        "package": "ts-node",
+        "version": "^10.9.2",
+        "purpose": ""
+      },
+      {
+        "package": "tsc-alias",
+        "version": "^1.8.7",
+        "purpose": ""
+      },
+      {
+        "package": "tsup",
+        "version": "^8.4.0",
+        "purpose": ""
+      },
+      {
+        "package": "turbo",
+        "version": "^1.6.3",
+        "purpose": ""
+      },
+      {
+        "package": "typescript",
+        "version": "^5.6.2",
+        "purpose": "TypeScript compiler"
+      },
+      {
+        "package": "uuid",
+        "version": "^9.0.0",
+        "purpose": ""
+      },
+      {
+        "package": "vite",
+        "version": "^5.4.21",
+        "purpose": ""
+      },
+      {
+        "package": "vite-plugin-inspect",
+        "version": "^0.8.7",
+        "purpose": ""
+      },
+      {
+        "package": "vite-plugin-turbosnap",
+        "version": "^1.0.2",
+        "purpose": ""
+      },
+      {
+        "package": "vitest",
+        "version": "^3.0.5",
+        "purpose": ""
+      },
+      {
+        "package": "yalc",
+        "version": "^1.0.0-pre.53",
+        "purpose": ""
+      },
+      {
+        "package": "zod",
+        "version": "3.25.76",
+        "purpose": "Schema validation"
+      }
+    ]
+  }
+}

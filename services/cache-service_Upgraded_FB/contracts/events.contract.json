@@ -1,0 +1,98 @@
+{
+  "featureId": "cache-service",
+  "name": "Cache_Service",
+  "version": "1.0.0",
+  "description": "Events published and subscribed by Cache_Service",
+  "domain": "cache",
+  "publishes": [
+    {
+      "eventType": "cache.migrating",
+      "description": "Emitted when cache migration starts",
+      "source_file": "packages/core/utils/src/migrations/index.ts",
+      "source_line": 130,
+      "framework": "EventEmitter"
+    },
+    {
+      "eventType": "cache.migrated",
+      "description": "Emitted when cache migration completes",
+      "source_file": "packages/core/utils/src/migrations/index.ts",
+      "source_line": 133,
+      "framework": "EventEmitter"
+    },
+    {
+      "eventType": "cache.reverting",
+      "description": "Emitted when cache reversion starts",
+      "source_file": "packages/core/utils/src/migrations/index.ts",
+      "source_line": 155,
+      "framework": "EventEmitter"
+    },
+    {
+      "eventType": "cache.reverted",
+      "description": "Emitted when cache reversion completes",
+      "source_file": "packages/core/utils/src/migrations/index.ts",
+      "source_line": 158,
+      "framework": "EventEmitter"
+    },
+    {
+      "eventType": "cache.revert_skipped",
+      "description": "Emitted when cache reversion is skipped",
+      "source_file": "packages/core/utils/src/migrations/index.ts",
+      "source_line": 179,
+      "framework": "EventEmitter"
+    }
+  ],
+  "subscribes": [
+    {
+      "eventType": "cache.add",
+      "description": "Handles cache add events",
+      "handler": "handleCacheAdd",
+      "source_file": "packages/core/framework/src/build-tools/compiler.ts",
+      "source_line": 503,
+      "framework": "EventEmitter"
+    },
+    {
+      "eventType": "cache.unlink",
+      "description": "Handles cache unlink events",
+      "handler": "handleCacheUnlink",
+      "source_file": "packages/core/framework/src/build-tools/compiler.ts",
+      "source_line": 527,
+      "framework": "EventEmitter"
+    },
+    {
+      "eventType": "cache.reverting",
+      "description": "Handles cache reverting events",
+      "handler": "handleCacheReverting",
+      "source_file": "packages/core/utils/src/modules-sdk/migration-scripts/migration-down.ts",
+      "source_line": 41,
+      "framework": "EventEmitter"
+    },
+    {
+      "eventType": "cache.reverted",
+      "description": "Handles cache reverted events",
+      "handler": "handleCacheReverted",
+      "source_file": "packages/core/utils/src/modules-sdk/migration-scripts/migration-down.ts",
+      "source_line": 44,
+      "framework": "EventEmitter"
+    },
+    {
+      "eventType": "cache.migrating",
+      "description": "Handles cache migrating events",
+      "handler": "handleCacheMigrating",
+      "source_file": "packages/core/utils/src/modules-sdk/migration-scripts/migration-up.ts",
+      "source_line": 40,
+      "framework": "EventEmitter"
+    },
+    {
+      "eventType": "cache.migrated",
+      "description": "Handles cache migrated events",
+      "handler": "handleCacheMigrated",
+      "source_file": "packages/core/utils/src/modules-sdk/migration-scripts/migration-up.ts",
+      "source_line": 43,
+      "framework": "EventEmitter"
+    }
+  ],
+  "dependencies": [
+    "framework",
+    "core-utils"
+  ]
+}

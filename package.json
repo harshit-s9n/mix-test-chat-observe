@@ -1,0 +1,13 @@
+{
+  "name": "mix-test-chat-observe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Assembled project with 5 features",
+  "scripts": {
+    "build": "DOCKER_BUILDKIT=1 docker-compose build --parallel",
+    "start": "docker-compose up -d",
+    "stop": "docker-compose down",
+    "logs": "docker-compose logs -f",
+    "health": "docker-compose ps"
+  }
+}

@@ -1,0 +1,3472 @@
+{
+  "tables": [
+    {
+      "name": "activity_logs",
+      "description": "Main activity log table - immutable audit trail",
+      "primaryKey": "id",
+      "columns": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "nullable": false,
+          "default": "gen_random_uuid()",
+          "description": "Unique identifier for the activity log"
+        },
+        {
+          "name": "actor_id",
+          "type": "UUID",
+          "nullable": true,
+          "description": "ID of internal user performing the activity"
+        },
+        {
+          "name": "external_actor_id",
+          "type": "UUID",
+          "nullable": true,
+          "description": "ID of external user/client performing the activity"
+        },
+        {
+          "name": "actor_type",
+          "type": "VARCHAR(20)",
+          "nullable": false,
+          "default": "internal",
+          "check": "actor_type IN ('internal', 'external')",
+          "description": "Type of actor: internal (staff/admin) or external (client/public)"
+        },
+        {
+          "name": "context_id",
+          "type": "UUID",
+          "nullable": true,
+          "description": "Project/case/workspace context for the activity"
+        },
+        {
+          "name": "activity_type",
+          "type": "VARCHAR(100)",
+          "nullable": false,
+          "description": "Type of activity (e.g., LOGIN, DOCUMENT_VIEWED, TASK_CREATED)"
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Human-readable description of the activity"
+        },
+        {
+          "name": "metadata",
+          "type": "JSONB",
+          "nullable": true,
+          "description": "Flexible additional data about the activity"
+        },
+        {
+          "name": "ip_address",
+          "type": "VARCHAR(45)",
+          "nullable": true,
+          "description": "IP address where activity originated (IPv4 or IPv6)"
+        },
+        {
+          "name": "user_agent",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "User agent string from the request"
+        },
+        {
+          "name": "location_city",
+          "type": "VARCHAR(100)",
+          "nullable": true,
+          "description": "City derived from IP geolocation"
+        },
+        {
+          "name": "location_country",
+          "type": "VARCHAR(100)",
+          "nullable": true,
+          "description": "Country derived from IP geolocation"
+        },
+        {
+          "name": "location_country_code",
+          "type": "VARCHAR(2)",
+          "nullable": true,
+          "description": "ISO 3166-1 alpha-2 country code"
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": false,
+          "default": "now()",
+          "description": "Timestamp when activity was logged"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_activity_logs_activity_type",
+          "columns": [
+            "activity_type"
+          ],
+          "type": "btree",
+          "description": "Fast filtering by activity type"
+        },
+        {
+          "name": "idx_activity_logs_created_at_desc",
+          "columns": [
+            "created_at DESC"
+          ],
+          "type": "btree",
+          "description": "Efficient time-based queries"
+        },
+        {
+          "name": "idx_activity_logs_actor_created",
+          "columns": [
+            "actor_id",
+            "created_at DESC"
+          ],
+          "type": "btree",
+          "description": "User activity timeline queries"
+        },
+        {
+          "name": "idx_activity_logs_external_actor_created",
+          "columns": [
+            "external_actor_id",
+            "created_at DESC"
+          ],
+          "type": "btree",
+          "description": "External user activity timeline queries"
+        },
+        {
+          "name": "idx_activity_logs_context_created",
+          "columns": [
+            "context_id",
+            "created_at DESC"
+          ],
+          "type": "btree",
+          "description": "Project/context activity timeline queries"
+        },
+        {
+          "name": "idx_activity_logs_actor_type",
+          "columns": [
+            "actor_type"
+          ],
+          "type": "btree",
+          "description": "Filter by actor type"
+        },
+        {
+          "name": "idx_activity_logs_metadata_gin",
+          "columns": [
+            "metadata"
+          ],
+          "type": "gin",
+          "description": "Fast JSONB queries on metadata"
+        },
+        {
+          "name": "idx_activity_logs_ip_address",
+          "columns": [
+            "ip_address"
+          ],
+          "type": "btree",
+          "description": "IP-based queries and analysis"
+        },
+        {
+          "name": "idx_activity_logs_location_country",
+          "columns": [
+            "location_country"
+          ],
+          "type": "btree",
+          "description": "Geographic analytics"
+        }
+      ],
+      "constraints": [
+        {
+          "name": "chk_activity_logs_actor",
+          "type": "check",
+          "definition": "(actor_id IS NOT NULL) OR (external_actor_id IS NOT NULL) OR (activity_type LIKE 'SYSTEM_%')",
+          "description": "At least one actor ID must be present unless it's a system activity"
+        }
+      ],
+      "immutable": true,
+      "retention": {
+        "enabled": true,
+        "defaultDays": 2555,
+        "description": "7 years retention for compliance (can be configured per activity type)"
+      },
+      "service": "Activity Logging Service"
+    },
+    {
+      "name": "cache_entries",
+      "description": "Cache storage table for Redis and in-memory caching",
+      "columns": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "primary": true,
+          "default": "gen_random_uuid()",
+          "nullable": false
+        },
+        {
+          "name": "key",
+          "type": "VARCHAR(255)",
+          "nullable": false,
+          "unique": true,
+          "description": "Cache key"
+        },
+        {
+          "name": "value",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Cached value"
+        },
+        {
+          "name": "ttl",
+          "type": "INTEGER",
+          "nullable": true,
+          "description": "Time to live in seconds"
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        },
+        {
+          "name": "expires_at",
+          "type": "TIMESTAMP",
+          "nullable": true,
+          "description": "Expiration timestamp"
+        }
+      ],
+      "indexes": [
+        {
+          "columns": [
+            "key"
+          ],
+          "unique": true
+        },
+        {
+          "columns": [
+            "expires_at"
+          ]
+        }
+      ],
+      "service": "Cache Service"
+    },
+    {
+      "name": "users",
+      "description": "User accounts with authentication credentials",
+      "columns": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "nullable": false,
+          "primary": true
+        },
+        {
+          "name": "email_id",
+          "type": "VARCHAR(255)",
+          "unique": true,
+          "nullable": false
+        },
+        {
+          "name": "password",
+          "type": "VARCHAR(255)",
+          "nullable": false,
+          "description": "Bcrypt hashed password"
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(255)",
+          "nullable": true
+        },
+        {
+          "name": "first_name",
+          "type": "VARCHAR(255)",
+          "nullable": true
+        },
+        {
+          "name": "last_name",
+          "type": "VARCHAR(255)",
+          "nullable": true
+        },
+        {
+          "name": "role_id",
+          "type": "INTEGER",
+          "foreignKey": "roles.id",
+          "nullable": false
+        },
+        {
+          "name": "is_archived",
+          "type": "BOOLEAN",
+          "default": false,
+          "nullable": false
+        },
+        {
+          "name": "reset_token",
+          "type": "VARCHAR(255)",
+          "nullable": true
+        },
+        {
+          "name": "reset_token_expires_at",
+          "type": "TIMESTAMP",
+          "nullable": true
+        },
+        {
+          "name": "last_login",
+          "type": "TIMESTAMP",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_users_email",
+          "columns": [
+            "email_id"
+          ]
+        },
+        {
+          "name": "idx_users_role",
+          "columns": [
+            "role_id"
+          ]
+        },
+        {
+          "name": "idx_users_reset_token",
+          "columns": [
+            "reset_token"
+          ]
+        }
+      ],
+      "service": "Authentication Authorization"
+    },
+    {
+      "name": "roles",
+      "description": "User roles for RBAC",
+      "columns": [
+        {
+          "name": "id",
+          "type": "SERIAL",
+          "nullable": false,
+          "primary": true
+        },
+        {
+          "name": "role",
+          "type": "VARCHAR(100)",
+          "unique": true,
+          "nullable": false
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "is_system_role",
+          "type": "BOOLEAN",
+          "default": false,
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        }
+      ],
+      "service": "Authentication Authorization"
+    },
+    {
+      "name": "permissions",
+      "description": "Available permissions (resource-action pairs)",
+      "columns": [
+        {
+          "name": "id",
+          "type": "SERIAL",
+          "nullable": false,
+          "primary": true
+        },
+        {
+          "name": "resource",
+          "type": "VARCHAR(100)",
+          "nullable": false
+        },
+        {
+          "name": "action",
+          "type": "VARCHAR(100)",
+          "nullable": false
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_permissions_resource_action",
+          "columns": [
+            "resource",
+            "action"
+          ],
+          "unique": true
+        }
+      ],
+      "service": "Authentication Authorization"
+    },
+    {
+      "name": "role_permissions",
+      "description": "Permission grants for roles",
+      "columns": [
+        {
+          "name": "role_id",
+          "type": "INTEGER",
+          "foreignKey": "roles.id",
+          "nullable": false
+        },
+        {
+          "name": "permission_id",
+          "type": "INTEGER",
+          "foreignKey": "permissions.id",
+          "nullable": false
+        },
+        {
+          "name": "granted",
+          "type": "BOOLEAN",
+          "default": true,
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        }
+      ],
+      "primaryKey": [
+        "role_id",
+        "permission_id"
+      ],
+      "service": "Authentication Authorization"
+    },
+    {
+      "name": "user_permissions",
+      "description": "User-specific permission overrides",
+      "columns": [
+        {
+          "name": "id",
+          "type": "SERIAL",
+          "nullable": false,
+          "primary": true
+        },
+        {
+          "name": "user_id",
+          "type": "UUID",
+          "foreignKey": "users.id",
+          "nullable": false
+        },
+        {
+          "name": "permission_id",
+          "type": "INTEGER",
+          "foreignKey": "permissions.id",
+          "nullable": false
+        },
+        {
+          "name": "granted",
+          "type": "BOOLEAN",
+          "default": true,
+          "nullable": false
+        },
+        {
+          "name": "granted_by",
+          "type": "UUID",
+          "foreignKey": "users.id",
+          "nullable": true
+        },
+        {
+          "name": "notes",
+          "type": "TEXT",
+          "nullable": true
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_user_permissions_user",
+          "columns": [
+            "user_id"
+          ]
+        },
+        {
+          "name": "idx_user_permissions_unique",
+          "columns": [
+            "user_id",
+            "permission_id"
+          ],
+          "unique": true
+        }
+      ],
+      "service": "Authentication Authorization"
+    },
+    {
+      "name": "session_timeout_settings",
+      "description": "Session timeout configuration per user type",
+      "columns": [
+        {
+          "name": "id",
+          "type": "SERIAL",
+          "nullable": false,
+          "primary": true
+        },
+        {
+          "name": "user_type",
+          "type": "VARCHAR(50)",
+          "nullable": false,
+          "unique": true
+        },
+        {
+          "name": "idle_timeout_minutes",
+          "type": "INTEGER",
+          "default": 30,
+          "nullable": false
+        },
+        {
+          "name": "absolute_timeout_minutes",
+          "type": "INTEGER",
+          "default": 480,
+          "nullable": false
+        },
+        {
+          "name": "warning_before_minutes",
+          "type": "INTEGER",
+          "default": 5,
+          "nullable": false
+        },
+        {
+          "name": "is_enabled",
+          "type": "BOOLEAN",
+          "default": true,
+          "nullable": false
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMP",
+          "default": "NOW()",
+          "nullable": false
+        }
+      ],
+      "service": "Authentication Authorization"
+    },
+    {
+      "name": "direct_messages",
+      "description": "Stores one-on-one messages between users",
+      "columns": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "default": "gen_random_uuid()",
+          "description": "Unique message identifier",
+          "primary": true
+        },
+        {
+          "name": "sender_id",
+          "type": "UUID",
+          "nullable": false,
+          "description": "ID of the message sender"
+        },
+        {
+          "name": "sender_type",
+          "type": "VARCHAR(50)",
+          "nullable": false,
+          "enum": [
+            "staff",
+            "participant"
+          ],
+          "description": "Type of sender (staff or participant)"
+        },
+        {
+          "name": "recipient_id",
+          "type": "UUID",
+          "nullable": false,
+          "description": "ID of the message recipient"
+        },
+        {
+          "name": "recipient_type",
+          "type": "VARCHAR(50)",
+          "nullable": false,
+          "enum": [
+            "staff",
+            "participant"
+          ],
+          "description": "Type of recipient (staff or participant)"
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Original message content"
+        },
+        {
+          "name": "content_en",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "English translation"
+        },
+        {
+          "name": "content_ar",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Arabic translation"
+        },
+        {
+          "name": "content_ru",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Russian translation"
+        },
+        {
+          "name": "content_zh",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Chinese translation"
+        },
+        {
+          "name": "translation_status",
+          "type": "VARCHAR(50)",
+          "nullable": true,
+          "default": "pending",
+          "enum": [
+            "pending",
+            "processing",
+            "completed",
+            "failed"
+          ],
+          "description": "Translation processing status"
+        },
+        {
+          "name": "is_read",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "default": false,
+          "description": "Whether message has been read"
+        },
+        {
+          "name": "is_edited",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "default": false,
+          "description": "Whether message has been edited"
+        },
+        {
+          "name": "is_deleted",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "default": false,
+          "description": "Soft delete flag"
+        },
+        {
+          "name": "is_thread_reply",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "default": false,
+          "description": "Whether message is a thread reply"
+        },
+        {
+          "name": "parent_message_id",
+          "type": "UUID",
+          "nullable": true,
+          "foreignKey": {
+            "table": "direct_messages",
+            "column": "id",
+            "onDelete": "CASCADE"
+          },
+          "description": "Parent message ID for threaded replies"
+        },
+        {
+          "name": "read_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": true,
+          "description": "When message was read"
+        },
+        {
+          "name": "edited_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": true,
+          "description": "When message was last edited"
+        },
+        {
+          "name": "deleted_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": true,
+          "description": "When message was deleted"
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP",
+          "description": "Message creation timestamp"
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP",
+          "description": "Last update timestamp"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_direct_messages_sender",
+          "columns": [
+            "sender_id",
+            "sender_type"
+          ],
+          "type": "btree"
+        },
+        {
+          "name": "idx_direct_messages_recipient",
+          "columns": [
+            "recipient_id",
+            "recipient_type"
+          ],
+          "type": "btree"
+        },
+        {
+          "name": "idx_direct_messages_created_at",
+          "columns": [
+            "created_at"
+          ],
+          "type": "btree"
+        },
+        {
+          "name": "idx_direct_messages_parent",
+          "columns": [
+            "parent_message_id"
+          ],
+          "type": "btree"
+        }
+      ],
+      "service": "Chat Messaging Service"
+    },
+    {
+      "name": "channels",
+      "description": "Stores chat channels (group conversations)",
+      "columns": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "default": "gen_random_uuid()",
+          "description": "Unique channel identifier",
+          "primary": true
+        },
+        {
+          "name": "name",
+          "type": "VARCHAR(200)",
+          "nullable": false,
+          "description": "Channel name"
+        },
+        {
+          "name": "description",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Channel description"
+        },
+        {
+          "name": "channel_type",
+          "type": "VARCHAR(50)",
+          "nullable": false,
+          "enum": [
+            "public",
+            "private"
+          ],
+          "description": "Public or private channel"
+        },
+        {
+          "name": "channel_category",
+          "type": "VARCHAR(50)",
+          "nullable": true,
+          "enum": [
+            "STANDARD",
+            "GENERAL_CHAT",
+            "PROJECT_EXTERNAL",
+            "PROJECT_INTERNAL"
+          ],
+          "description": "Channel category for organization"
+        },
+        {
+          "name": "linked_user_id",
+          "type": "UUID",
+          "nullable": true,
+          "description": "For GENERAL_CHAT channels (one per user)"
+        },
+        {
+          "name": "linked_project_id",
+          "type": "UUID",
+          "nullable": true,
+          "description": "For PROJECT_* channels (project-specific)"
+        },
+        {
+          "name": "created_by",
+          "type": "UUID",
+          "nullable": false,
+          "description": "User ID who created the channel"
+        },
+        {
+          "name": "created_by_type",
+          "type": "VARCHAR(50)",
+          "nullable": false,
+          "enum": [
+            "staff",
+            "participant"
+          ],
+          "description": "Type of creator"
+        },
+        {
+          "name": "is_active",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "default": true,
+          "description": "Whether channel is active"
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP",
+          "description": "Channel creation timestamp"
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP",
+          "description": "Last update timestamp"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_channels_category",
+          "columns": [
+            "channel_category"
+          ],
+          "type": "btree"
+        },
+        {
+          "name": "idx_channels_linked_user",
+          "columns": [
+            "linked_user_id"
+          ],
+          "type": "btree"
+        },
+        {
+          "name": "idx_channels_linked_project",
+          "columns": [
+            "linked_project_id"
+          ],
+          "type": "btree"
+        }
+      ],
+      "uniqueConstraints": [
+        {
+          "name": "unique_general_chat_per_user",
+          "columns": [
+            "linked_user_id",
+            "channel_category"
+          ],
+          "description": "One GENERAL_CHAT per user"
+        },
+        {
+          "name": "unique_project_channel",
+          "columns": [
+            "linked_project_id",
+            "channel_category"
+          ],
+          "description": "One PROJECT_EXTERNAL/INTERNAL per project"
+        }
+      ],
+      "service": "Chat Messaging Service"
+    },
+    {
+      "name": "channel_messages",
+      "description": "Stores messages within channels",
+      "columns": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "default": "gen_random_uuid()",
+          "description": "Unique message identifier",
+          "primary": true
+        },
+        {
+          "name": "channel_id",
+          "type": "UUID",
+          "nullable": false,
+          "foreignKey": {
+            "table": "channels",
+            "column": "id",
+            "onDelete": "CASCADE"
+          },
+          "description": "Channel this message belongs to"
+        },
+        {
+          "name": "sender_id",
+          "type": "UUID",
+          "nullable": false,
+          "description": "ID of the message sender"
+        },
+        {
+          "name": "sender_type",
+          "type": "VARCHAR(50)",
+          "nullable": false,
+          "enum": [
+            "staff",
+            "participant"
+          ],
+          "description": "Type of sender"
+        },
+        {
+          "name": "content",
+          "type": "TEXT",
+          "nullable": false,
+          "description": "Original message content"
+        },
+        {
+          "name": "content_en",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "English translation"
+        },
+        {
+          "name": "content_ar",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Arabic translation"
+        },
+        {
+          "name": "content_ru",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Russian translation"
+        },
+        {
+          "name": "content_zh",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Chinese translation"
+        },
+        {
+          "name": "translation_status",
+          "type": "VARCHAR(50)",
+          "nullable": true,
+          "default": "pending",
+          "enum": [
+            "pending",
+            "processing",
+            "completed",
+            "failed"
+          ],
+          "description": "Translation processing status"
+        },
+        {
+          "name": "is_system_message",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "default": false,
+          "description": "Whether this is a system-generated message"
+        },
+        {
+          "name": "is_edited",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "default": false,
+          "description": "Whether message has been edited"
+        },
+        {
+          "name": "is_deleted",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "default": false,
+          "description": "Soft delete flag"
+        },
+        {
+          "name": "is_thread_reply",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "default": false,
+          "description": "Whether message is a thread reply"
+        },
+        {
+          "name": "parent_message_id",
+          "type": "UUID",
+          "nullable": true,
+          "foreignKey": {
+            "table": "channel_messages",
+            "column": "id",
+            "onDelete": "CASCADE"
+          },
+          "description": "Parent message ID for threaded replies"
+        },
+        {
+          "name": "edited_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": true,
+          "description": "When message was last edited"
+        },
+        {
+          "name": "deleted_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": true,
+          "description": "When message was deleted"
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP",
+          "description": "Message creation timestamp"
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP",
+          "description": "Last update timestamp"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_channel_messages_channel",
+          "columns": [
+            "channel_id",
+            "created_at"
+          ],
+          "type": "btree"
+        },
+        {
+          "name": "idx_channel_messages_sender",
+          "columns": [
+            "sender_id",
+            "sender_type"
+          ],
+          "type": "btree"
+        },
+        {
+          "name": "idx_channel_messages_parent",
+          "columns": [
+            "parent_message_id"
+          ],
+          "type": "btree"
+        }
+      ],
+      "service": "Chat Messaging Service"
+    },
+    {
+      "name": "channel_members",
+      "description": "Stores channel membership with roles",
+      "columns": [
+        {
+          "name": "channel_id",
+          "type": "UUID",
+          "nullable": false,
+          "foreignKey": {
+            "table": "channels",
+            "column": "id",
+            "onDelete": "CASCADE"
+          },
+          "description": "Channel identifier"
+        },
+        {
+          "name": "user_id",
+          "type": "UUID",
+          "nullable": false,
+          "description": "User identifier"
+        },
+        {
+          "name": "user_type",
+          "type": "VARCHAR(50)",
+          "nullable": false,
+          "enum": [
+            "staff",
+            "participant"
+          ],
+          "description": "Type of user"
+        },
+        {
+          "name": "role",
+          "type": "VARCHAR(50)",
+          "nullable": false,
+          "enum": [
+            "owner",
+            "admin",
+            "member"
+          ],
+          "description": "User's role in the channel"
+        },
+        {
+          "name": "joined_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP",
+          "description": "When user joined the channel"
+        },
+        {
+          "name": "last_read_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": true,
+          "description": "Last time user read messages in channel"
+        }
+      ],
+      "primaryKey": [
+        "channel_id",
+        "user_id",
+        "user_type"
+      ],
+      "indexes": [
+        {
+          "name": "idx_channel_members_user",
+          "columns": [
+            "user_id",
+            "user_type"
+          ],
+          "type": "btree"
+        }
+      ],
+      "service": "Chat Messaging Service"
+    },
+    {
+      "name": "message_attachments",
+      "description": "Stores file attachments for messages with voice transcription support",
+      "columns": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "default": "gen_random_uuid()",
+          "description": "Unique attachment identifier",
+          "primary": true
+        },
+        {
+          "name": "direct_message_id",
+          "type": "UUID",
+          "nullable": true,
+          "foreignKey": {
+            "table": "direct_messages",
+            "column": "id",
+            "onDelete": "CASCADE"
+          },
+          "description": "Direct message this attachment belongs to"
+        },
+        {
+          "name": "channel_message_id",
+          "type": "UUID",
+          "nullable": true,
+          "foreignKey": {
+            "table": "channel_messages",
+            "column": "id",
+            "onDelete": "CASCADE"
+          },
+          "description": "Channel message this attachment belongs to"
+        },
+        {
+          "name": "file_name",
+          "type": "VARCHAR(500)",
+          "nullable": false,
+          "description": "Original file name"
+        },
+        {
+          "name": "file_path",
+          "type": "VARCHAR(1000)",
+          "nullable": false,
+          "description": "Storage path (MinIO/S3)"
+        },
+        {
+          "name": "file_size",
+          "type": "BIGINT",
+          "nullable": false,
+          "description": "File size in bytes"
+        },
+        {
+          "name": "file_type",
+          "type": "VARCHAR(100)",
+          "nullable": false,
+          "description": "MIME type"
+        },
+        {
+          "name": "file_hash",
+          "type": "VARCHAR(64)",
+          "nullable": true,
+          "description": "SHA-256 hash for duplicate detection"
+        },
+        {
+          "name": "transcription",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Voice message transcription (original language)"
+        },
+        {
+          "name": "transcription_status",
+          "type": "VARCHAR(50)",
+          "nullable": true,
+          "enum": [
+            "pending",
+            "processing",
+            "completed",
+            "failed"
+          ],
+          "description": "Transcription processing status"
+        },
+        {
+          "name": "transcription_language",
+          "type": "VARCHAR(10)",
+          "nullable": true,
+          "description": "Detected language code"
+        },
+        {
+          "name": "transcription_translated_en",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "English translation of transcription"
+        },
+        {
+          "name": "transcription_translated_ar",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Arabic translation of transcription"
+        },
+        {
+          "name": "transcription_translated_ru",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Russian translation of transcription"
+        },
+        {
+          "name": "transcription_translated_zh",
+          "type": "TEXT",
+          "nullable": true,
+          "description": "Chinese translation of transcription"
+        },
+        {
+          "name": "translation_status",
+          "type": "VARCHAR(50)",
+          "nullable": true,
+          "enum": [
+            "pending",
+            "processing",
+            "completed",
+            "failed"
+          ],
+          "description": "Translation processing status"
+        },
+        {
+          "name": "audio_duration",
+          "type": "INTEGER",
+          "nullable": true,
+          "description": "Audio duration in seconds (for voice messages)"
+        },
+        {
+          "name": "uploaded_by",
+          "type": "UUID",
+          "nullable": false,
+          "description": "User who uploaded the file"
+        },
+        {
+          "name": "uploaded_by_type",
+          "type": "VARCHAR(50)",
+          "nullable": false,
+          "enum": [
+            "staff",
+            "participant"
+          ],
+          "description": "Type of uploader"
+        },
+        {
+          "name": "is_deleted",
+          "type": "BOOLEAN",
+          "nullable": false,
+          "default": false,
+          "description": "Soft delete flag"
+        },
+        {
+          "name": "transcribed_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": true,
+          "description": "When transcription completed"
+        },
+        {
+          "name": "uploaded_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP",
+          "description": "Upload timestamp"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_message_attachments_direct",
+          "columns": [
+            "direct_message_id"
+          ],
+          "type": "btree"
+        },
+        {
+          "name": "idx_message_attachments_channel",
+          "columns": [
+            "channel_message_id"
+          ],
+          "type": "btree"
+        },
+        {
+          "name": "idx_message_attachments_uploaded_by",
+          "columns": [
+            "uploaded_by",
+            "uploaded_by_type"
+          ],
+          "type": "btree"
+        }
+      ],
+      "checkConstraints": [
+        {
+          "name": "check_message_attachment_belongs_to_one",
+          "expression": "(direct_message_id IS NOT NULL AND channel_message_id IS NULL) OR (direct_message_id IS NULL AND channel_message_id IS NOT NULL)"
+        }
+      ],
+      "service": "Chat Messaging Service"
+    },
+    {
+      "name": "message_reactions",
+      "description": "Stores emoji reactions on messages",
+      "columns": [
+        {
+          "name": "id",
+          "type": "UUID",
+          "default": "gen_random_uuid()",
+          "description": "Unique reaction identifier",
+          "primary": true
+        },
+        {
+          "name": "message_id",
+          "type": "UUID",
+          "nullable": false,
+          "description": "Message identifier (direct or channel)"
+        },
+        {
+          "name": "message_type",
+          "type": "VARCHAR(50)",
+          "nullable": false,
+          "enum": [
+            "direct",
+            "channel"
+          ],
+          "description": "Type of message"
+        },
+        {
+          "name": "user_id",
+          "type": "UUID",
+          "nullable": false,
+          "description": "User who reacted"
+        },
+        {
+          "name": "user_type",
+          "type": "VARCHAR(50)",
+          "nullable": false,
+          "enum": [
+            "staff",
+            "participant"
+          ],
+          "description": "Type of user"
+        },
+        {
+          "name": "emoji",
+          "type": "VARCHAR(10)",
+          "nullable": false,
+          "description": "Emoji reaction (unicode)"
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP",
+          "description": "Reaction timestamp"
+        }
+      ],
+      "indexes": [
+        {
+          "name": "idx_message_reactions_message",
+          "columns": [
+            "message_id",
+            "message_type"
+          ],
+          "type": "btree"
+        },
+        {
+          "name": "idx_message_reactions_user",
+          "columns": [
+            "user_id",
+            "user_type"
+          ],
+          "type": "btree"
+        }
+      ],
+      "uniqueConstraints": [
+        {
+          "name": "unique_reaction_per_user",
+          "columns": [
+            "message_id",
+            "message_type",
+            "user_id",
+            "user_type",
+            "emoji"
+          ],
+          "description": "User can only add same emoji once per message"
+        }
+      ],
+      "service": "Chat Messaging Service"
+    },
+    {
+      "name": "user_presence",
+      "description": "Tracks online/offline/away status of users",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "UUID",
+          "nullable": false,
+          "description": "User identifier"
+        },
+        {
+          "name": "user_type",
+          "type": "VARCHAR(50)",
+          "nullable": false,
+          "enum": [
+            "staff",
+            "participant"
+          ],
+          "description": "Type of user"
+        },
+        {
+          "name": "status",
+          "type": "VARCHAR(50)",
+          "nullable": false,
+          "enum": [
+            "online",
+            "offline",
+            "away"
+          ],
+          "description": "Current presence status"
+        },
+        {
+          "name": "last_seen_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP",
+          "description": "Last activity timestamp"
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP",
+          "description": "Record creation timestamp"
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP",
+          "description": "Last update timestamp"
+        }
+      ],
+      "primaryKey": [
+        "user_id",
+        "user_type"
+      ],
+      "indexes": [
+        {
+          "name": "idx_user_presence_status",
+          "columns": [
+            "status"
+          ],
+          "type": "btree"
+        }
+      ],
+      "service": "Chat Messaging Service"
+    },
+    {
+      "name": "chat_preferences",
+      "description": "User-specific chat settings and preferences",
+      "columns": [
+        {
+          "name": "user_id",
+          "type": "UUID",
+          "nullable": false,
+          "description": "User identifier"
+        },
+        {
+          "name": "user_type",
+          "type": "VARCHAR(50)",
+          "nullable": false,
+          "enum": [
+            "staff",
+            "participant"
+          ],
+          "description": "Type of user"
+        },
+        {
+          "name": "chat_language_preference",
+          "type": "VARCHAR(10)",
+          "nullable": false,
+          "default": "original",
+          "enum": [
+            "original",
+            "en",
+            "ar",
+            "ru",
+            "zh"
+          ],
+          "description": "Preferred language for message display"
+        },
+        {
+          "name": "duplicate_detection_mode",
+          "type": "VARCHAR(50)",
+          "nullable": false,
+          "default": "moderate",
+          "enum": [
+            "strict",
+            "moderate",
+            "off"
+          ],
+          "description": "Duplicate message detection sensitivity"
+        },
+        {
+          "name": "created_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP",
+          "description": "Record creation timestamp"
+        },
+        {
+          "name": "updated_at",
+          "type": "TIMESTAMPTZ",
+          "nullable": false,
+          "default": "CURRENT_TIMESTAMP",
+          "description": "Last update timestamp"
+        }
+      ],
+      "primaryKey": [
+        "user_id",
+        "user_type"
+      ],
+      "service": "Chat Messaging Service"
+    }
+  ],
+  "services": {
+    "Activity Logging Service": {
+      "featureId": "activity-logging",
+      "name": "Activity Logging & Audit Service Database Schema Contract",
+      "version": "1.0.0",
+      "description": "Database schema and models for activity logging and audit trail",
+      "database": {
+        "type": "PostgreSQL",
+        "minVersion": "14.0",
+        "requiredExtensions": [
+          "uuid-ossp",
+          "pg_trgm"
+        ],
+        "requiredFeatures": [
+          "JSONB support",
+          "GIN indexes for JSONB",
+          "Partial indexes",
+          "Descending indexes"
+        ]
+      },
+      "tables": [
+        {
+          "name": "activity_logs",
+          "description": "Main activity log table - immutable audit trail",
+          "primaryKey": "id",
+          "columns": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "nullable": false,
+              "default": "gen_random_uuid()",
+              "description": "Unique identifier for the activity log"
+            },
+            {
+              "name": "actor_id",
+              "type": "UUID",
+              "nullable": true,
+              "description": "ID of internal user performing the activity"
+            },
+            {
+              "name": "external_actor_id",
+              "type": "UUID",
+              "nullable": true,
+              "description": "ID of external user/client performing the activity"
+            },
+            {
+              "name": "actor_type",
+              "type": "VARCHAR(20)",
+              "nullable": false,
+              "default": "internal",
+              "check": "actor_type IN ('internal', 'external')",
+              "description": "Type of actor: internal (staff/admin) or external (client/public)"
+            },
+            {
+              "name": "context_id",
+              "type": "UUID",
+              "nullable": true,
+              "description": "Project/case/workspace context for the activity"
+            },
+            {
+              "name": "activity_type",
+              "type": "VARCHAR(100)",
+              "nullable": false,
+              "description": "Type of activity (e.g., LOGIN, DOCUMENT_VIEWED, TASK_CREATED)"
+            },
+            {
+              "name": "description",
+              "type": "TEXT",
+              "nullable": false,
+              "description": "Human-readable description of the activity"
+            },
+            {
+              "name": "metadata",
+              "type": "JSONB",
+              "nullable": true,
+              "description": "Flexible additional data about the activity"
+            },
+            {
+              "name": "ip_address",
+              "type": "VARCHAR(45)",
+              "nullable": true,
+              "description": "IP address where activity originated (IPv4 or IPv6)"
+            },
+            {
+              "name": "user_agent",
+              "type": "TEXT",
+              "nullable": true,
+              "description": "User agent string from the request"
+            },
+            {
+              "name": "location_city",
+              "type": "VARCHAR(100)",
+              "nullable": true,
+              "description": "City derived from IP geolocation"
+            },
+            {
+              "name": "location_country",
+              "type": "VARCHAR(100)",
+              "nullable": true,
+              "description": "Country derived from IP geolocation"
+            },
+            {
+              "name": "location_country_code",
+              "type": "VARCHAR(2)",
+              "nullable": true,
+              "description": "ISO 3166-1 alpha-2 country code"
+            },
+            {
+              "name": "created_at",
+              "type": "TIMESTAMPTZ",
+              "nullable": false,
+              "default": "now()",
+              "description": "Timestamp when activity was logged"
+            }
+          ],
+          "indexes": [
+            {
+              "name": "idx_activity_logs_activity_type",
+              "columns": [
+                "activity_type"
+              ],
+              "type": "btree",
+              "description": "Fast filtering by activity type"
+            },
+            {
+              "name": "idx_activity_logs_created_at_desc",
+              "columns": [
+                "created_at DESC"
+              ],
+              "type": "btree",
+              "description": "Efficient time-based queries"
+            },
+            {
+              "name": "idx_activity_logs_actor_created",
+              "columns": [
+                "actor_id",
+                "created_at DESC"
+              ],
+              "type": "btree",
+              "description": "User activity timeline queries"
+            },
+            {
+              "name": "idx_activity_logs_external_actor_created",
+              "columns": [
+                "external_actor_id",
+                "created_at DESC"
+              ],
+              "type": "btree",
+              "description": "External user activity timeline queries"
+            },
+            {
+              "name": "idx_activity_logs_context_created",
+              "columns": [
+                "context_id",
+                "created_at DESC"
+              ],
+              "type": "btree",
+              "description": "Project/context activity timeline queries"
+            },
+            {
+              "name": "idx_activity_logs_actor_type",
+              "columns": [
+                "actor_type"
+              ],
+              "type": "btree",
+              "description": "Filter by actor type"
+            },
+            {
+              "name": "idx_activity_logs_metadata_gin",
+              "columns": [
+                "metadata"
+              ],
+              "type": "gin",
+              "description": "Fast JSONB queries on metadata"
+            },
+            {
+              "name": "idx_activity_logs_ip_address",
+              "columns": [
+                "ip_address"
+              ],
+              "type": "btree",
+              "description": "IP-based queries and analysis"
+            },
+            {
+              "name": "idx_activity_logs_location_country",
+              "columns": [
+                "location_country"
+              ],
+              "type": "btree",
+              "description": "Geographic analytics"
+            }
+          ],
+          "constraints": [
+            {
+              "name": "chk_activity_logs_actor",
+              "type": "check",
+              "definition": "(actor_id IS NOT NULL) OR (external_actor_id IS NOT NULL) OR (activity_type LIKE 'SYSTEM_%')",
+              "description": "At least one actor ID must be present unless it's a system activity"
+            }
+          ],
+          "immutable": true,
+          "retention": {
+            "enabled": true,
+            "defaultDays": 2555,
+            "description": "7 years retention for compliance (can be configured per activity type)"
+          }
+        }
+      ],
+      "views": [
+        {
+          "name": "vw_activity_logs_enriched",
+          "description": "Enriched view with actor information joined",
+          "definition": "SELECT al.*, COALESCE(u.name, u.email) as actor_name FROM activity_logs al LEFT JOIN users u ON al.actor_id = u.id",
+          "purpose": "Simplified queries with actor details"
+        },
+        {
+          "name": "vw_activity_statistics",
+          "description": "Pre-aggregated statistics for dashboard",
+          "definition": "SELECT activity_type, actor_type, DATE(created_at) as date, COUNT(*) as count FROM activity_logs GROUP BY activity_type, actor_type, DATE(created_at)",
+          "purpose": "Performance optimization for analytics"
+        }
+      ],
+      "functions": [
+        {
+          "name": "get_actor_activity_count",
+          "parameters": [
+            {
+              "name": "p_actor_id",
+              "type": "UUID"
+            },
+            {
+              "name": "p_time_window",
+              "type": "INTERVAL",
+              "default": "'1 hour'"
+            }
+          ],
+          "returns": "INTEGER",
+          "description": "Count activities for an actor within a time window",
+          "purpose": "Rate limiting and anomaly detection"
+        },
+        {
+          "name": "detect_suspicious_activity",
+          "parameters": [
+            {
+              "name": "p_actor_id",
+              "type": "UUID"
+            },
+            {
+              "name": "p_threshold",
+              "type": "INTEGER",
+              "default": "100"
+            }
+          ],
+          "returns": "BOOLEAN",
+          "description": "Detect if an actor has exceeded activity thresholds",
+          "purpose": "Security monitoring"
+        }
+      ],
+      "triggers": [],
+      "dataTypes": {
+        "activity_type": {
+          "base": "VARCHAR(100)",
+          "format": "UPPERCASE_SNAKE_CASE",
+          "examples": [
+            "LOGIN",
+            "LOGOUT",
+            "DOCUMENT_VIEWED",
+            "DOCUMENT_UPLOADED",
+            "DOCUMENT_DOWNLOADED",
+            "DOCUMENT_DELETED",
+            "TASK_CREATED",
+            "TASK_UPDATED",
+            "TASK_COMPLETED",
+            "SIGNATURE_REQUESTED",
+            "SIGNATURE_SIGNED",
+            "APPOINTMENT_CREATED",
+            "APPOINTMENT_CANCELLED",
+            "EMAIL_SENT",
+            "EMAIL_RECEIVED",
+            "PAYMENT_PROCESSED",
+            "SYSTEM_EVENT"
+          ]
+        },
+        "actor_type": {
+          "base": "VARCHAR(20)",
+          "enum": [
+            "internal",
+            "external"
+          ],
+          "description": "internal: staff/admin users, external: clients/public users"
+        }
+      },
+      "migrations": {
+        "enabled": true,
+        "tool": "Prisma",
+        "directory": "./prisma/migrations",
+        "namingConvention": "timestamp_description"
+      },
+      "performance": {
+        "partitioning": {
+          "enabled": false,
+          "strategy": "time-based",
+          "interval": "monthly",
+          "description": "Optional: partition by month for very high volume"
+        },
+        "archiving": {
+          "enabled": true,
+          "strategy": "move to cold storage after retention period",
+          "destination": "activity_logs_archive table or object storage"
+        }
+      },
+      "security": {
+        "encryption": {
+          "atRest": true,
+          "columns": [
+            "ip_address",
+            "user_agent"
+          ],
+          "description": "PII fields should be encrypted"
+        },
+        "access": {
+          "selectPermission": "audit_read_role",
+          "insertPermission": "audit_write_role",
+          "updatePermission": "NONE (immutable)",
+          "deletePermission": "audit_admin_role (retention policy only)"
+        },
+        "pii": {
+          "fields": [
+            "ip_address",
+            "user_agent",
+            "location_city",
+            "location_country"
+          ],
+          "gdpr": "Support right to erasure by pseudonymization",
+          "retention": "Configurable per jurisdiction"
+        }
+      },
+      "monitoring": {
+        "alerts": [
+          {
+            "condition": "Sudden spike in failed login attempts",
+            "threshold": "100 per minute",
+            "action": "Trigger security alert"
+          },
+          {
+            "condition": "High-risk activity detected",
+            "threshold": "Any occurrence",
+            "action": "Immediate notification"
+          }
+        ]
+      }
+    },
+    "Uptime Monitoring Service": {
+      "featureId": "uptime-monitoring-service",
+      "name": "Uptime_Monitoring_Service",
+      "version": "1.0.0",
+      "description": "Data models for Uptime_Monitoring_Service",
+      "schemas": {
+        "MonitorViewSet": {
+          "type": "object",
+          "properties": {
+            "try": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "try"
+          ]
+        }
+      }
+    },
+    "Cache Service": {
+      "featureId": "cache-service",
+      "name": "Cache_Service",
+      "version": "1.0.0",
+      "description": "Database schema owned by Cache_Service",
+      "tables": [
+        {
+          "name": "cache_entries",
+          "description": "Cache storage table for Redis and in-memory caching",
+          "columns": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "primary": true,
+              "default": "gen_random_uuid()",
+              "nullable": false
+            },
+            {
+              "name": "key",
+              "type": "VARCHAR(255)",
+              "nullable": false,
+              "unique": true,
+              "description": "Cache key"
+            },
+            {
+              "name": "value",
+              "type": "TEXT",
+              "nullable": false,
+              "description": "Cached value"
+            },
+            {
+              "name": "ttl",
+              "type": "INTEGER",
+              "nullable": true,
+              "description": "Time to live in seconds"
+            },
+            {
+              "name": "created_at",
+              "type": "TIMESTAMP",
+              "default": "NOW()",
+              "nullable": false
+            },
+            {
+              "name": "expires_at",
+              "type": "TIMESTAMP",
+              "nullable": true,
+              "description": "Expiration timestamp"
+            }
+          ],
+          "indexes": [
+            {
+              "columns": [
+                "key"
+              ],
+              "unique": true
+            },
+            {
+              "columns": [
+                "expires_at"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "Authentication Authorization": {
+      "featureId": "authentication-authorization",
+      "name": "Authentication & Authorization Service",
+      "version": "0.1.0",
+      "description": "Database schema for users, roles, permissions, and sessions",
+      "tables": [
+        {
+          "name": "users",
+          "description": "User accounts with authentication credentials",
+          "columns": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "nullable": false,
+              "primary": true
+            },
+            {
+              "name": "email_id",
+              "type": "VARCHAR(255)",
+              "unique": true,
+              "nullable": false
+            },
+            {
+              "name": "password",
+              "type": "VARCHAR(255)",
+              "nullable": false,
+              "description": "Bcrypt hashed password"
+            },
+            {
+              "name": "name",
+              "type": "VARCHAR(255)",
+              "nullable": true
+            },
+            {
+              "name": "first_name",
+              "type": "VARCHAR(255)",
+              "nullable": true
+            },
+            {
+              "name": "last_name",
+              "type": "VARCHAR(255)",
+              "nullable": true
+            },
+            {
+              "name": "role_id",
+              "type": "INTEGER",
+              "foreignKey": "roles.id",
+              "nullable": false
+            },
+            {
+              "name": "is_archived",
+              "type": "BOOLEAN",
+              "default": false,
+              "nullable": false
+            },
+            {
+              "name": "reset_token",
+              "type": "VARCHAR(255)",
+              "nullable": true
+            },
+            {
+              "name": "reset_token_expires_at",
+              "type": "TIMESTAMP",
+              "nullable": true
+            },
+            {
+              "name": "last_login",
+              "type": "TIMESTAMP",
+              "nullable": true
+            },
+            {
+              "name": "created_at",
+              "type": "TIMESTAMP",
+              "default": "NOW()",
+              "nullable": false
+            },
+            {
+              "name": "updated_at",
+              "type": "TIMESTAMP",
+              "default": "NOW()",
+              "nullable": false
+            }
+          ],
+          "indexes": [
+            {
+              "name": "idx_users_email",
+              "columns": [
+                "email_id"
+              ]
+            },
+            {
+              "name": "idx_users_role",
+              "columns": [
+                "role_id"
+              ]
+            },
+            {
+              "name": "idx_users_reset_token",
+              "columns": [
+                "reset_token"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "roles",
+          "description": "User roles for RBAC",
+          "columns": [
+            {
+              "name": "id",
+              "type": "SERIAL",
+              "nullable": false,
+              "primary": true
+            },
+            {
+              "name": "role",
+              "type": "VARCHAR(100)",
+              "unique": true,
+              "nullable": false
+            },
+            {
+              "name": "description",
+              "type": "TEXT",
+              "nullable": true
+            },
+            {
+              "name": "is_system_role",
+              "type": "BOOLEAN",
+              "default": false,
+              "nullable": false
+            },
+            {
+              "name": "created_at",
+              "type": "TIMESTAMP",
+              "default": "NOW()",
+              "nullable": false
+            },
+            {
+              "name": "updated_at",
+              "type": "TIMESTAMP",
+              "default": "NOW()",
+              "nullable": false
+            }
+          ]
+        },
+        {
+          "name": "permissions",
+          "description": "Available permissions (resource-action pairs)",
+          "columns": [
+            {
+              "name": "id",
+              "type": "SERIAL",
+              "nullable": false,
+              "primary": true
+            },
+            {
+              "name": "resource",
+              "type": "VARCHAR(100)",
+              "nullable": false
+            },
+            {
+              "name": "action",
+              "type": "VARCHAR(100)",
+              "nullable": false
+            },
+            {
+              "name": "description",
+              "type": "TEXT",
+              "nullable": true
+            },
+            {
+              "name": "created_at",
+              "type": "TIMESTAMP",
+              "default": "NOW()",
+              "nullable": false
+            }
+          ],
+          "indexes": [
+            {
+              "name": "idx_permissions_resource_action",
+              "columns": [
+                "resource",
+                "action"
+              ],
+              "unique": true
+            }
+          ]
+        },
+        {
+          "name": "role_permissions",
+          "description": "Permission grants for roles",
+          "columns": [
+            {
+              "name": "role_id",
+              "type": "INTEGER",
+              "foreignKey": "roles.id",
+              "nullable": false
+            },
+            {
+              "name": "permission_id",
+              "type": "INTEGER",
+              "foreignKey": "permissions.id",
+              "nullable": false
+            },
+            {
+              "name": "granted",
+              "type": "BOOLEAN",
+              "default": true,
+              "nullable": false
+            },
+            {
+              "name": "created_at",
+              "type": "TIMESTAMP",
+              "default": "NOW()",
+              "nullable": false
+            },
+            {
+              "name": "updated_at",
+              "type": "TIMESTAMP",
+              "default": "NOW()",
+              "nullable": false
+            }
+          ],
+          "primaryKey": [
+            "role_id",
+            "permission_id"
+          ]
+        },
+        {
+          "name": "user_permissions",
+          "description": "User-specific permission overrides",
+          "columns": [
+            {
+              "name": "id",
+              "type": "SERIAL",
+              "nullable": false,
+              "primary": true
+            },
+            {
+              "name": "user_id",
+              "type": "UUID",
+              "foreignKey": "users.id",
+              "nullable": false
+            },
+            {
+              "name": "permission_id",
+              "type": "INTEGER",
+              "foreignKey": "permissions.id",
+              "nullable": false
+            },
+            {
+              "name": "granted",
+              "type": "BOOLEAN",
+              "default": true,
+              "nullable": false
+            },
+            {
+              "name": "granted_by",
+              "type": "UUID",
+              "foreignKey": "users.id",
+              "nullable": true
+            },
+            {
+              "name": "notes",
+              "type": "TEXT",
+              "nullable": true
+            },
+            {
+              "name": "created_at",
+              "type": "TIMESTAMP",
+              "default": "NOW()",
+              "nullable": false
+            },
+            {
+              "name": "updated_at",
+              "type": "TIMESTAMP",
+              "default": "NOW()",
+              "nullable": false
+            }
+          ],
+          "indexes": [
+            {
+              "name": "idx_user_permissions_user",
+              "columns": [
+                "user_id"
+              ]
+            },
+            {
+              "name": "idx_user_permissions_unique",
+              "columns": [
+                "user_id",
+                "permission_id"
+              ],
+              "unique": true
+            }
+          ]
+        },
+        {
+          "name": "session_timeout_settings",
+          "description": "Session timeout configuration per user type",
+          "columns": [
+            {
+              "name": "id",
+              "type": "SERIAL",
+              "nullable": false,
+              "primary": true
+            },
+            {
+              "name": "user_type",
+              "type": "VARCHAR(50)",
+              "nullable": false,
+              "unique": true
+            },
+            {
+              "name": "idle_timeout_minutes",
+              "type": "INTEGER",
+              "default": 30,
+              "nullable": false
+            },
+            {
+              "name": "absolute_timeout_minutes",
+              "type": "INTEGER",
+              "default": 480,
+              "nullable": false
+            },
+            {
+              "name": "warning_before_minutes",
+              "type": "INTEGER",
+              "default": 5,
+              "nullable": false
+            },
+            {
+              "name": "is_enabled",
+              "type": "BOOLEAN",
+              "default": true,
+              "nullable": false
+            },
+            {
+              "name": "created_at",
+              "type": "TIMESTAMP",
+              "default": "NOW()",
+              "nullable": false
+            },
+            {
+              "name": "updated_at",
+              "type": "TIMESTAMP",
+              "default": "NOW()",
+              "nullable": false
+            }
+          ]
+        }
+      ],
+      "redis": {
+        "description": "Redis stores session data for active sessions",
+        "keys": [
+          {
+            "pattern": "session:{userId}:{sessionId}",
+            "type": "string",
+            "ttl": "idle_timeout_minutes * 60",
+            "value": {
+              "userId": "uuid",
+              "userType": "string",
+              "roleId": "number",
+              "loginTime": "timestamp",
+              "lastActivity": "timestamp",
+              "idleTimeoutMinutes": "number",
+              "absoluteTimeoutMinutes": "number",
+              "ipAddress": "string",
+              "userAgent": "string"
+            }
+          },
+          {
+            "pattern": "user:{userId}:sessions",
+            "type": "set",
+            "description": "Set of active session IDs for a user",
+            "members": [
+              "sessionId1",
+              "sessionId2"
+            ]
+          }
+        ]
+      }
+    },
+    "Chat Messaging Service": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "serviceName": "chat-messaging-service",
+      "version": "1.0.0",
+      "description": "Database schema contract for Chat & Messaging Service with real-time WebSocket communication, file attachments, voice transcription, and multi-language translation",
+      "database": {
+        "type": "PostgreSQL",
+        "minimumVersion": "14.0",
+        "extensions": [
+          "uuid-ossp",
+          "pg_trgm"
+        ]
+      },
+      "tables": [
+        {
+          "name": "direct_messages",
+          "description": "Stores one-on-one messages between users",
+          "columns": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "default": "gen_random_uuid()",
+              "description": "Unique message identifier",
+              "primary": true
+            },
+            {
+              "name": "sender_id",
+              "type": "UUID",
+              "nullable": false,
+              "description": "ID of the message sender"
+            },
+            {
+              "name": "sender_type",
+              "type": "VARCHAR(50)",
+              "nullable": false,
+              "enum": [
+                "staff",
+                "participant"
+              ],
+              "description": "Type of sender (staff or participant)"
+            },
+            {
+              "name": "recipient_id",
+              "type": "UUID",
+              "nullable": false,
+              "description": "ID of the message recipient"
+            },
+            {
+              "name": "recipient_type",
+              "type": "VARCHAR(50)",
+              "nullable": false,
+              "enum": [
+                "staff",
+                "participant"
+              ],
+              "description": "Type of recipient (staff or participant)"
+            },
+            {
+              "name": "content",
+              "type": "TEXT",
+              "nullable": false,
+              "description": "Original message content"
+            },
+            {
+              "name": "content_en",
+              "type": "TEXT",
+              "nullable": true,
+              "description": "English translation"
+            },
+            {
+              "name": "content_ar",
+              "type": "TEXT",
+              "nullable": true,
+              "description": "Arabic translation"
+            },
+            {
+              "name": "content_ru",
+              "type": "TEXT",
+              "nullable": true,
+              "description": "Russian translation"
+            },
+            {
+              "name": "content_zh",
+              "type": "TEXT",
+              "nullable": true,
+              "description": "Chinese translation"
+            },
+            {
+              "name": "translation_status",
+              "type": "VARCHAR(50)",
+              "nullable": true,
+              "default": "pending",
+              "enum": [
+                "pending",
+                "processing",
+                "completed",
+                "failed"
+              ],
+              "description": "Translation processing status"
+            },
+            {
+              "name": "is_read",
+              "type": "BOOLEAN",
+              "nullable": false,
+              "default": false,
+              "description": "Whether message has been read"
+            },
+            {
+              "name": "is_edited",
+              "type": "BOOLEAN",
+              "nullable": false,
+              "default": false,
+              "description": "Whether message has been edited"
+            },
+            {
+              "name": "is_deleted",
+              "type": "BOOLEAN",
+              "nullable": false,
+              "default": false,
+              "description": "Soft delete flag"
+            },
+            {
+              "name": "is_thread_reply",
+              "type": "BOOLEAN",
+              "nullable": false,
+              "default": false,
+              "description": "Whether message is a thread reply"
+            },
+            {
+              "name": "parent_message_id",
+              "type": "UUID",
+              "nullable": true,
+              "foreignKey": {
+                "table": "direct_messages",
+                "column": "id",
+                "onDelete": "CASCADE"
+              },
+              "description": "Parent message ID for threaded replies"
+            },
+            {
+              "name": "read_at",
+              "type": "TIMESTAMPTZ",
+              "nullable": true,
+              "description": "When message was read"
+            },
+            {
+              "name": "edited_at",
+              "type": "TIMESTAMPTZ",
+              "nullable": true,
+              "description": "When message was last edited"
+            },
+            {
+              "name": "deleted_at",
+              "type": "TIMESTAMPTZ",
+              "nullable": true,
+              "description": "When message was deleted"
+            },
+            {
+              "name": "created_at",
+              "type": "TIMESTAMPTZ",
+              "nullable": false,
+              "default": "CURRENT_TIMESTAMP",
+              "description": "Message creation timestamp"
+            },
+            {
+              "name": "updated_at",
+              "type": "TIMESTAMPTZ",
+              "nullable": false,
+              "default": "CURRENT_TIMESTAMP",
+              "description": "Last update timestamp"
+            }
+          ],
+          "indexes": [
+            {
+              "name": "idx_direct_messages_sender",
+              "columns": [
+                "sender_id",
+                "sender_type"
+              ],
+              "type": "btree"
+            },
+            {
+              "name": "idx_direct_messages_recipient",
+              "columns": [
+                "recipient_id",
+                "recipient_type"
+              ],
+              "type": "btree"
+            },
+            {
+              "name": "idx_direct_messages_created_at",
+              "columns": [
+                "created_at"
+              ],
+              "type": "btree"
+            },
+            {
+              "name": "idx_direct_messages_parent",
+              "columns": [
+                "parent_message_id"
+              ],
+              "type": "btree"
+            }
+          ]
+        },
+        {
+          "name": "channels",
+          "description": "Stores chat channels (group conversations)",
+          "columns": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "default": "gen_random_uuid()",
+              "description": "Unique channel identifier",
+              "primary": true
+            },
+            {
+              "name": "name",
+              "type": "VARCHAR(200)",
+              "nullable": false,
+              "description": "Channel name"
+            },
+            {
+              "name": "description",
+              "type": "TEXT",
+              "nullable": true,
+              "description": "Channel description"
+            },
+            {
+              "name": "channel_type",
+              "type": "VARCHAR(50)",
+              "nullable": false,
+              "enum": [
+                "public",
+                "private"
+              ],
+              "description": "Public or private channel"
+            },
+            {
+              "name": "channel_category",
+              "type": "VARCHAR(50)",
+              "nullable": true,
+              "enum": [
+                "STANDARD",
+                "GENERAL_CHAT",
+                "PROJECT_EXTERNAL",
+                "PROJECT_INTERNAL"
+              ],
+              "description": "Channel category for organization"
+            },
+            {
+              "name": "linked_user_id",
+              "type": "UUID",
+              "nullable": true,
+              "description": "For GENERAL_CHAT channels (one per user)"
+            },
+            {
+              "name": "linked_project_id",
+              "type": "UUID",
+              "nullable": true,
+              "description": "For PROJECT_* channels (project-specific)"
+            },
+            {
+              "name": "created_by",
+              "type": "UUID",
+              "nullable": false,
+              "description": "User ID who created the channel"
+            },
+            {
+              "name": "created_by_type",
+              "type": "VARCHAR(50)",
+              "nullable": false,
+              "enum": [
+                "staff",
+                "participant"
+              ],
+              "description": "Type of creator"
+            },
+            {
+              "name": "is_active",
+              "type": "BOOLEAN",
+              "nullable": false,
+              "default": true,
+              "description": "Whether channel is active"
+            },
+            {
+              "name": "created_at",
+              "type": "TIMESTAMPTZ",
+              "nullable": false,
+              "default": "CURRENT_TIMESTAMP",
+              "description": "Channel creation timestamp"
+            },
+            {
+              "name": "updated_at",
+              "type": "TIMESTAMPTZ",
+              "nullable": false,
+              "default": "CURRENT_TIMESTAMP",
+              "description": "Last update timestamp"
+            }
+          ],
+          "indexes": [
+            {
+              "name": "idx_channels_category",
+              "columns": [
+                "channel_category"
+              ],
+              "type": "btree"
+            },
+            {
+              "name": "idx_channels_linked_user",
+              "columns": [
+                "linked_user_id"
+              ],
+              "type": "btree"
+            },
+            {
+              "name": "idx_channels_linked_project",
+              "columns": [
+                "linked_project_id"
+              ],
+              "type": "btree"
+            }
+          ],
+          "uniqueConstraints": [
+            {
+              "name": "unique_general_chat_per_user",
+              "columns": [
+                "linked_user_id",
+                "channel_category"
+              ],
+              "description": "One GENERAL_CHAT per user"
+            },
+            {
+              "name": "unique_project_channel",
+              "columns": [
+                "linked_project_id",
+                "channel_category"
+              ],
+              "description": "One PROJECT_EXTERNAL/INTERNAL per project"
+            }
+          ]
+        },
+        {
+          "name": "channel_messages",
+          "description": "Stores messages within channels",
+          "columns": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "default": "gen_random_uuid()",
+              "description": "Unique message identifier",
+              "primary": true
+            },
+            {
+              "name": "channel_id",
+              "type": "UUID",
+              "nullable": false,
+              "foreignKey": {
+                "table": "channels",
+                "column": "id",
+                "onDelete": "CASCADE"
+              },
+              "description": "Channel this message belongs to"
+            },
+            {
+              "name": "sender_id",
+              "type": "UUID",
+              "nullable": false,
+              "description": "ID of the message sender"
+            },
+            {
+              "name": "sender_type",
+              "type": "VARCHAR(50)",
+              "nullable": false,
+              "enum": [
+                "staff",
+                "participant"
+              ],
+              "description": "Type of sender"
+            },
+            {
+              "name": "content",
+              "type": "TEXT",
+              "nullable": false,
+              "description": "Original message content"
+            },
+            {
+              "name": "content_en",
+              "type": "TEXT",
+              "nullable": true,
+              "description": "English translation"
+            },
+            {
+              "name": "content_ar",
+              "type": "TEXT",
+              "nullable": true,
+              "description": "Arabic translation"
+            },
+            {
+              "name": "content_ru",
+              "type": "TEXT",
+              "nullable": true,
+              "description": "Russian translation"
+            },
+            {
+              "name": "content_zh",
+              "type": "TEXT",
+              "nullable": true,
+              "description": "Chinese translation"
+            },
+            {
+              "name": "translation_status",
+              "type": "VARCHAR(50)",
+              "nullable": true,
+              "default": "pending",
+              "enum": [
+                "pending",
+                "processing",
+                "completed",
+                "failed"
+              ],
+              "description": "Translation processing status"
+            },
+            {
+              "name": "is_system_message",
+              "type": "BOOLEAN",
+              "nullable": false,
+              "default": false,
+              "description": "Whether this is a system-generated message"
+            },
+            {
+              "name": "is_edited",
+              "type": "BOOLEAN",
+              "nullable": false,
+              "default": false,
+              "description": "Whether message has been edited"
+            },
+            {
+              "name": "is_deleted",
+              "type": "BOOLEAN",
+              "nullable": false,
+              "default": false,
+              "description": "Soft delete flag"
+            },
+            {
+              "name": "is_thread_reply",
+              "type": "BOOLEAN",
+              "nullable": false,
+              "default": false,
+              "description": "Whether message is a thread reply"
+            },
+            {
+              "name": "parent_message_id",
+              "type": "UUID",
+              "nullable": true,
+              "foreignKey": {
+                "table": "channel_messages",
+                "column": "id",
+                "onDelete": "CASCADE"
+              },
+              "description": "Parent message ID for threaded replies"
+            },
+            {
+              "name": "edited_at",
+              "type": "TIMESTAMPTZ",
+              "nullable": true,
+              "description": "When message was last edited"
+            },
+            {
+              "name": "deleted_at",
+              "type": "TIMESTAMPTZ",
+              "nullable": true,
+              "description": "When message was deleted"
+            },
+            {
+              "name": "created_at",
+              "type": "TIMESTAMPTZ",
+              "nullable": false,
+              "default": "CURRENT_TIMESTAMP",
+              "description": "Message creation timestamp"
+            },
+            {
+              "name": "updated_at",
+              "type": "TIMESTAMPTZ",
+              "nullable": false,
+              "default": "CURRENT_TIMESTAMP",
+              "description": "Last update timestamp"
+            }
+          ],
+          "indexes": [
+            {
+              "name": "idx_channel_messages_channel",
+              "columns": [
+                "channel_id",
+                "created_at"
+              ],
+              "type": "btree"
+            },
+            {
+              "name": "idx_channel_messages_sender",
+              "columns": [
+                "sender_id",
+                "sender_type"
+              ],
+              "type": "btree"
+            },
+            {
+              "name": "idx_channel_messages_parent",
+              "columns": [
+                "parent_message_id"
+              ],
+              "type": "btree"
+            }
+          ]
+        },
+        {
+          "name": "channel_members",
+          "description": "Stores channel membership with roles",
+          "columns": [
+            {
+              "name": "channel_id",
+              "type": "UUID",
+              "nullable": false,
+              "foreignKey": {
+                "table": "channels",
+                "column": "id",
+                "onDelete": "CASCADE"
+              },
+              "description": "Channel identifier"
+            },
+            {
+              "name": "user_id",
+              "type": "UUID",
+              "nullable": false,
+              "description": "User identifier"
+            },
+            {
+              "name": "user_type",
+              "type": "VARCHAR(50)",
+              "nullable": false,
+              "enum": [
+                "staff",
+                "participant"
+              ],
+              "description": "Type of user"
+            },
+            {
+              "name": "role",
+              "type": "VARCHAR(50)",
+              "nullable": false,
+              "enum": [
+                "owner",
+                "admin",
+                "member"
+              ],
+              "description": "User's role in the channel"
+            },
+            {
+              "name": "joined_at",
+              "type": "TIMESTAMPTZ",
+              "nullable": false,
+              "default": "CURRENT_TIMESTAMP",
+              "description": "When user joined the channel"
+            },
+            {
+              "name": "last_read_at",
+              "type": "TIMESTAMPTZ",
+              "nullable": true,
+              "description": "Last time user read messages in channel"
+            }
+          ],
+          "primaryKey": [
+            "channel_id",
+            "user_id",
+            "user_type"
+          ],
+          "indexes": [
+            {
+              "name": "idx_channel_members_user",
+              "columns": [
+                "user_id",
+                "user_type"
+              ],
+              "type": "btree"
+            }
+          ]
+        },
+        {
+          "name": "message_attachments",
+          "description": "Stores file attachments for messages with voice transcription support",
+          "columns": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "default": "gen_random_uuid()",
+              "description": "Unique attachment identifier",
+              "primary": true
+            },
+            {
+              "name": "direct_message_id",
+              "type": "UUID",
+              "nullable": true,
+              "foreignKey": {
+                "table": "direct_messages",
+                "column": "id",
+                "onDelete": "CASCADE"
+              },
+              "description": "Direct message this attachment belongs to"
+            },
+            {
+              "name": "channel_message_id",
+              "type": "UUID",
+              "nullable": true,
+              "foreignKey": {
+                "table": "channel_messages",
+                "column": "id",
+                "onDelete": "CASCADE"
+              },
+              "description": "Channel message this attachment belongs to"
+            },
+            {
+              "name": "file_name",
+              "type": "VARCHAR(500)",
+              "nullable": false,
+              "description": "Original file name"
+            },
+            {
+              "name": "file_path",
+              "type": "VARCHAR(1000)",
+              "nullable": false,
+              "description": "Storage path (MinIO/S3)"
+            },
+            {
+              "name": "file_size",
+              "type": "BIGINT",
+              "nullable": false,
+              "description": "File size in bytes"
+            },
+            {
+              "name": "file_type",
+              "type": "VARCHAR(100)",
+              "nullable": false,
+              "description": "MIME type"
+            },
+            {
+              "name": "file_hash",
+              "type": "VARCHAR(64)",
+              "nullable": true,
+              "description": "SHA-256 hash for duplicate detection"
+            },
+            {
+              "name": "transcription",
+              "type": "TEXT",
+              "nullable": true,
+              "description": "Voice message transcription (original language)"
+            },
+            {
+              "name": "transcription_status",
+              "type": "VARCHAR(50)",
+              "nullable": true,
+              "enum": [
+                "pending",
+                "processing",
+                "completed",
+                "failed"
+              ],
+              "description": "Transcription processing status"
+            },
+            {
+              "name": "transcription_language",
+              "type": "VARCHAR(10)",
+              "nullable": true,
+              "description": "Detected language code"
+            },
+            {
+              "name": "transcription_translated_en",
+              "type": "TEXT",
+              "nullable": true,
+              "description": "English translation of transcription"
+            },
+            {
+              "name": "transcription_translated_ar",
+              "type": "TEXT",
+              "nullable": true,
+              "description": "Arabic translation of transcription"
+            },
+            {
+              "name": "transcription_translated_ru",
+              "type": "TEXT",
+              "nullable": true,
+              "description": "Russian translation of transcription"
+            },
+            {
+              "name": "transcription_translated_zh",
+              "type": "TEXT",
+              "nullable": true,
+              "description": "Chinese translation of transcription"
+            },
+            {
+              "name": "translation_status",
+              "type": "VARCHAR(50)",
+              "nullable": true,
+              "enum": [
+                "pending",
+                "processing",
+                "completed",
+                "failed"
+              ],
+              "description": "Translation processing status"
+            },
+            {
+              "name": "audio_duration",
+              "type": "INTEGER",
+              "nullable": true,
+              "description": "Audio duration in seconds (for voice messages)"
+            },
+            {
+              "name": "uploaded_by",
+              "type": "UUID",
+              "nullable": false,
+              "description": "User who uploaded the file"
+            },
+            {
+              "name": "uploaded_by_type",
+              "type": "VARCHAR(50)",
+              "nullable": false,
+              "enum": [
+                "staff",
+                "participant"
+              ],
+              "description": "Type of uploader"
+            },
+            {
+              "name": "is_deleted",
+              "type": "BOOLEAN",
+              "nullable": false,
+              "default": false,
+              "description": "Soft delete flag"
+            },
+            {
+              "name": "transcribed_at",
+              "type": "TIMESTAMPTZ",
+              "nullable": true,
+              "description": "When transcription completed"
+            },
+            {
+              "name": "uploaded_at",
+              "type": "TIMESTAMPTZ",
+              "nullable": false,
+              "default": "CURRENT_TIMESTAMP",
+              "description": "Upload timestamp"
+            }
+          ],
+          "indexes": [
+            {
+              "name": "idx_message_attachments_direct",
+              "columns": [
+                "direct_message_id"
+              ],
+              "type": "btree"
+            },
+            {
+              "name": "idx_message_attachments_channel",
+              "columns": [
+                "channel_message_id"
+              ],
+              "type": "btree"
+            },
+            {
+              "name": "idx_message_attachments_uploaded_by",
+              "columns": [
+                "uploaded_by",
+                "uploaded_by_type"
+              ],
+              "type": "btree"
+            }
+          ],
+          "checkConstraints": [
+            {
+              "name": "check_message_attachment_belongs_to_one",
+              "expression": "(direct_message_id IS NOT NULL AND channel_message_id IS NULL) OR (direct_message_id IS NULL AND channel_message_id IS NOT NULL)"
+            }
+          ]
+        },
+        {
+          "name": "message_reactions",
+          "description": "Stores emoji reactions on messages",
+          "columns": [
+            {
+              "name": "id",
+              "type": "UUID",
+              "default": "gen_random_uuid()",
+              "description": "Unique reaction identifier",
+              "primary": true
+            },
+            {
+              "name": "message_id",
+              "type": "UUID",
+              "nullable": false,
+              "description": "Message identifier (direct or channel)"
+            },
+            {
+              "name": "message_type",
+              "type": "VARCHAR(50)",
+              "nullable": false,
+              "enum": [
+                "direct",
+                "channel"
+              ],
+              "description": "Type of message"
+            },
+            {
+              "name": "user_id",
+              "type": "UUID",
+              "nullable": false,
+              "description": "User who reacted"
+            },
+            {
+              "name": "user_type",
+              "type": "VARCHAR(50)",
+              "nullable": false,
+              "enum": [
+                "staff",
+                "participant"
+              ],
+              "description": "Type of user"
+            },
+            {
+              "name": "emoji",
+              "type": "VARCHAR(10)",
+              "nullable": false,
+              "description": "Emoji reaction (unicode)"
+            },
+            {
+              "name": "created_at",
+              "type": "TIMESTAMPTZ",
+              "nullable": false,
+              "default": "CURRENT_TIMESTAMP",
+              "description": "Reaction timestamp"
+            }
+          ],
+          "indexes": [
+            {
+              "name": "idx_message_reactions_message",
+              "columns": [
+                "message_id",
+                "message_type"
+              ],
+              "type": "btree"
+            },
+            {
+              "name": "idx_message_reactions_user",
+              "columns": [
+                "user_id",
+                "user_type"
+              ],
+              "type": "btree"
+            }
+          ],
+          "uniqueConstraints": [
+            {
+              "name": "unique_reaction_per_user",
+              "columns": [
+                "message_id",
+                "message_type",
+                "user_id",
+                "user_type",
+                "emoji"
+              ],
+              "description": "User can only add same emoji once per message"
+            }
+          ]
+        },
+        {
+          "name": "user_presence",
+          "description": "Tracks online/offline/away status of users",
+          "columns": [
+            {
+              "name": "user_id",
+              "type": "UUID",
+              "nullable": false,
+              "description": "User identifier"
+            },
+            {
+              "name": "user_type",
+              "type": "VARCHAR(50)",
+              "nullable": false,
+              "enum": [
+                "staff",
+                "participant"
+              ],
+              "description": "Type of user"
+            },
+            {
+              "name": "status",
+              "type": "VARCHAR(50)",
+              "nullable": false,
+              "enum": [
+                "online",
+                "offline",
+                "away"
+              ],
+              "description": "Current presence status"
+            },
+            {
+              "name": "last_seen_at",
+              "type": "TIMESTAMPTZ",
+              "nullable": false,
+              "default": "CURRENT_TIMESTAMP",
+              "description": "Last activity timestamp"
+            },
+            {
+              "name": "created_at",
+              "type": "TIMESTAMPTZ",
+              "nullable": false,
+              "default": "CURRENT_TIMESTAMP",
+              "description": "Record creation timestamp"
+            },
+            {
+              "name": "updated_at",
+              "type": "TIMESTAMPTZ",
+              "nullable": false,
+              "default": "CURRENT_TIMESTAMP",
+              "description": "Last update timestamp"
+            }
+          ],
+          "primaryKey": [
+            "user_id",
+            "user_type"
+          ],
+          "indexes": [
+            {
+              "name": "idx_user_presence_status",
+              "columns": [
+                "status"
+              ],
+              "type": "btree"
+            }
+          ]
+        },
+        {
+          "name": "chat_preferences",
+          "description": "User-specific chat settings and preferences",
+          "columns": [
+            {
+              "name": "user_id",
+              "type": "UUID",
+              "nullable": false,
+              "description": "User identifier"
+            },
+            {
+              "name": "user_type",
+              "type": "VARCHAR(50)",
+              "nullable": false,
+              "enum": [
+                "staff",
+                "participant"
+              ],
+              "description": "Type of user"
+            },
+            {
+              "name": "chat_language_preference",
+              "type": "VARCHAR(10)",
+              "nullable": false,
+              "default": "original",
+              "enum": [
+                "original",
+                "en",
+                "ar",
+                "ru",
+                "zh"
+              ],
+              "description": "Preferred language for message display"
+            },
+            {
+              "name": "duplicate_detection_mode",
+              "type": "VARCHAR(50)",
+              "nullable": false,
+              "default": "moderate",
+              "enum": [
+                "strict",
+                "moderate",
+                "off"
+              ],
+              "description": "Duplicate message detection sensitivity"
+            },
+            {
+              "name": "created_at",
+              "type": "TIMESTAMPTZ",
+              "nullable": false,
+              "default": "CURRENT_TIMESTAMP",
+              "description": "Record creation timestamp"
+            },
+            {
+              "name": "updated_at",
+              "type": "TIMESTAMPTZ",
+              "nullable": false,
+              "default": "CURRENT_TIMESTAMP",
+              "description": "Last update timestamp"
+            }
+          ],
+          "primaryKey": [
+            "user_id",
+            "user_type"
+          ]
+        }
+      ],
+      "relationships": [
+        {
+          "from": "direct_messages",
+          "to": "direct_messages",
+          "type": "one-to-many",
+          "description": "Parent-child relationship for threaded replies"
+        },
+        {
+          "from": "channel_messages",
+          "to": "channels",
+          "type": "many-to-one",
+          "description": "Messages belong to channels"
+        },
+        {
+          "from": "channel_messages",
+          "to": "channel_messages",
+          "type": "one-to-many",
+          "description": "Parent-child relationship for threaded replies"
+        },
+        {
+          "from": "channel_members",
+          "to": "channels",
+          "type": "many-to-one",
+          "description": "Users are members of channels"
+        },
+        {
+          "from": "message_attachments",
+          "to": "direct_messages",
+          "type": "many-to-one",
+          "description": "Attachments can belong to direct messages"
+        },
+        {
+          "from": "message_attachments",
+          "to": "channel_messages",
+          "type": "many-to-one",
+          "description": "Attachments can belong to channel messages"
+        }
+      ],
+      "migrations": {
+        "strategy": "Prisma Migrate",
+        "notes": "Run 'npx prisma migrate dev' to apply schema changes"
+      },
+      "featureId": "chat-messaging-service",
+      "name": "Chat Messaging Service Schema"
+    }
+  }
+}

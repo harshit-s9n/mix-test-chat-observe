@@ -1,0 +1,52 @@
+{
+  "project_name": "mix-test-chat-observe",
+  "assembled_at": "2026-03-12T10:08:03.388472+00:00",
+  "feature_count": 5,
+  "features": [
+    {
+      "id": "9a7e78a2-1e5f-576d-8c85-a40d26e895ec",
+      "name": "Activity Logging Service",
+      "category": "Observability",
+      "version": "1.0.0",
+      "language": null,
+      "license_spdx": "UNLICENSED",
+      "description": "API contract for comprehensive activity logging and audit trail system"
+    },
+    {
+      "id": "bd9ace7b-dac5-5f64-9629-f1dac8b4b919",
+      "name": "Uptime Monitoring Service",
+      "category": "Uncategorized",
+      "version": "1.0.0",
+      "language": null,
+      "license_spdx": "UNLICENSED",
+      "description": ""
+    },
+    {
+      "id": "f685c4c4-1776-5fa1-803e-d1920dddf4be",
+      "name": "Cache Service",
+      "category": "Uncategorized",
+      "version": "1.0.0",
+      "language": null,
+      "license_spdx": "UNLICENSED",
+      "description": ""
+    },
+    {
+      "id": "c2810289-1ca5-533d-819b-c42ac3d1a2c7",
+      "name": "Authentication Authorization",
+      "category": "Security & Identity",
+      "version": "0.3.0",
+      "language": null,
+      "license_spdx": "UNLICENSED",
+      "description": "Comprehensive authentication service with OAuth providers, magic links, password management, and workspace-level authentication"
+    },
+    {
+      "id": "578d0c23-249f-5509-911b-b8e4412290e5",
+      "name": "Chat Messaging Service",
+      "category": "Communication",
+      "version": "1.1.0",
+      "language": null,
+      "license_spdx": "UNLICENSED",
+      "description": "Complete real-time messaging service with WebSocket support, file uploads, voice transcription, translation, channels, and presence tracking"
+    }
+  ]
+}

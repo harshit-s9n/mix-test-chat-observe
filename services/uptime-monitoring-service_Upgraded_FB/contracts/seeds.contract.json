@@ -1,0 +1,7 @@
+{
+  "featureId": "uptime-monitoring-service",
+  "name": "Uptime_Monitoring_Service",
+  "version": "1.0.0",
+  "description": "Initial/reference data for Uptime_Monitoring_Service",
+  "seeds": []
+}
